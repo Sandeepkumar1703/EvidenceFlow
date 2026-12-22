@@ -1,0 +1,359 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EvidenceFlow v1 completed process observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "evidenceId",
+    "repositoryId",
+    "sequence",
+    "commit",
+    "before",
+    "after",
+    "execution",
+    "suite",
+    "results",
+    "artifacts",
+    "configuration",
+    "provenance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "evidenceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "repositoryId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "commit": {
+      "$ref": "#/definitions/commit"
+    },
+    "before": {
+      "$ref": "#/definitions/snapshot"
+    },
+    "after": {
+      "$ref": "#/definitions/snapshot"
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "argv",
+        "startedAt",
+        "endedAt",
+        "elapsedMs",
+        "exitCode",
+        "javaVersion",
+        "mavenVersion"
+      ],
+      "properties": {
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "startedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "endedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "elapsedMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "exitCode": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "javaVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "mavenVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirementId",
+        "requirementVersion",
+        "suiteId",
+        "required",
+        "optional",
+        "optionalPolicy"
+      ],
+      "properties": {
+        "requirementId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+        },
+        "requirementVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+        },
+        "suiteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/caseId"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "optional": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/caseId"
+          },
+          "uniqueItems": true,
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "optionalPolicy": {
+          "enum": [
+            "none",
+            "allow-absent-or-skipped"
+          ]
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executed",
+        "passed",
+        "failed",
+        "errors",
+        "skipped"
+      ],
+      "properties": {
+        "executed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/caseId"
+          },
+          "uniqueItems": true,
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "passed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/caseId"
+          },
+          "uniqueItems": true,
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "failed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/caseId"
+          },
+          "uniqueItems": true,
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/caseId"
+          },
+          "uniqueItems": true,
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/caseId"
+          },
+          "uniqueItems": true,
+          "minItems": 0,
+          "maxItems": 10000
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^reports/TEST-[A-Za-z0-9_$.-]+\\.xml$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2097152
+          },
+          "sha256": {
+            "$ref": "#/definitions/digest"
+          }
+        }
+      },
+      "uniqueItems": true,
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policySha256",
+        "buildSha256",
+        "toolchainSha256"
+      ],
+      "properties": {
+        "policySha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "buildSha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "toolchainSha256": {
+          "$ref": "#/definitions/digest"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "collectorVersion",
+        "limitations"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "local-runner",
+            "external"
+          ]
+        },
+        "collectorVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "sessionAlias": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "commit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "caseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z_$][A-Za-z0-9_$.]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceHead",
+        "sourceClean",
+        "runnerHead",
+        "runnerClean"
+      ],
+      "properties": {
+        "sourceHead": {
+          "$ref": "#/definitions/commit"
+        },
+        "sourceClean": {
+          "type": "boolean"
+        },
+        "runnerHead": {
+          "$ref": "#/definitions/commit"
+        },
+        "runnerClean": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

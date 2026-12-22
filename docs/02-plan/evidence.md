@@ -1,0 +1,30 @@
+# Evidence manifest v1
+
+[JSON Schema draft 7](manifest.schema.json) describes a **completed process observation**, including a failed test process. It is a planning artifact. A syntactically conforming document may still be ineligible. No example data here represents a real execution.
+
+## Record lifecycle
+
+A start event must exist locally before execution. Store the repository, requirement ID, suite ID, target SHA, sequence, evidence ID, policy fingerprint and UTC observation time. When the process returns and observations can be captured, seal immutable manifest bytes and a completion event containing the start reference and manifest SHA-256. Missing tool, timeout, unsupported output or observation failure uses a terminal diagnostic event with reason and known observations. No invented exit code, empty hash or timestamp. Preserve actual failed-process reports even when an eligible manifest cannot be built. A crash can leave only START.
+
+| Required field group | Meaning and constraints beyond JSON shape |
+| --- | --- |
+| schemaVersion, evidenceId, repositoryId, sequence | Integer 1, random UUIDv4 per attempt, init UUIDv4 per local repository and positive local start sequence. Cross-check all against the event record. Never trust sequence supplied on import. |
+| commit, before, after | Lowercase full Git object ID matching the repository's SHA-1 or SHA-256 object format. Each snapshot describes source and runner HEAD plus clean flags. All four heads must match commit for eligibility. No abbreviated hashes. |
+| execution | Actual argument vector relative to the runner root, UTC RFC 3339 instants with Z, monotonic elapsed milliseconds, actual signed process exit and Java and Maven versions. Reject end before start, false tool claims against the capture record or unapproved flags. Never store credentials in arguments. |
+| suite | Stable requirement ID and version, suite ID, sorted unique required and optional case IDs, explicit optionalPolicy. Compare with an independently read tracked declaration. Required list is nonempty. IDs use fully qualified class, # and ordinary method name. Only strip exactly one trailing empty parentheses pair from a supported method name. Reject ambiguous mappings, overloads, custom names, dynamic and parameterized cases. |
+| results | Sorted unique arrays executed, passed, failed, errors and skipped. Outcome sets are pairwise disjoint. Executed equals passed union failed union errors. Skips are observed but not executed. Counts are derived from cardinalities and reconciled with per-suite XML counters. Duplicate case IDs across files are invalid before deduplication. |
+| artifacts | Sorted inventory of unique relative report paths, exact byte lengths and lowercase SHA-256. Empty is representable for a zero-report execution and always blocks. Enforce path and aggregate limits in [threat model](threats.md). |
+| configuration | Three SHA-256 values over the specified independent inputs below. A stale configuration cannot be made current by renaming a file. |
+| provenance | Source assertion, collector version and at least one limitation. A sessionAlias is the sole optional manifest field and must be a sanitized project alias. Never place native session IDs here. Trust comes from local capture continuity. |
+
+## Fingerprints and validation
+
+- Hash manifest and report **raw bytes** with SHA-256. Do not place the manifest's own hash inside it. Seal that value in the external completion record. Byte changes including line endings matter. Sort by ASCII case-sensitive path or ID for the restricted alphabet.
+- Policy digest covers exact tracked declaration bytes, including requirement version, ordered suite membership, optional policy and allowed command. Require strict fixed encoding, reject unknown keys, repeated IDs, duplicate JSON keys and unsupported versions.
+- Build digest covers the root pom.xml, wrapper scripts and wrapper properties when used, and any approved .mvn configuration. Freeze the allowed file list in the policy. Reject unexpected active build extensions, profiles, selectors, snapshots, version ranges and environment overrides in the fixture. Record exact Maven and plugin versions. No external parent POM for the fixture.
+- Toolchain digest covers the declared runner profile, Java vendor and full runtime version, Maven version and invocation mode, OS architecture and collector version. Derive these fields again when verifying. Missing current measurements block. These checks do not pin every transitive byte in a mutable local cache.
+- For composite digests, encode each name in ascending ASCII order followed by its value. Prefix each name and each value with an unsigned 64-bit big-endian byte length. Use UTF-8 text without BOM for names and scalar values, exact bytes for files. Retain the ordered component names and hashes privately to diagnose drift. Reread inputs before and after capture and compare with the current clean checkout at verification.
+- Strictly decode UTF-8 with bounded depth and byte count. Reject duplicate keys, coercions, trailing content and unknown fields. Validate actual timestamps, IDs, lengths, case-insensitive filename collisions, snapshots, sequence links, suite membership and outcome equations separately from the schema. Never dereference a schema URL during verification.
+- Only identical sealed local evidence is eligible for idempotent re-import. Any external self-report remains quarantined. A local operator who replaces both records and reports, deletes the entire history or controls the runner can defeat these checks. Independent authentication needs a separately trusted execution and signing boundary.
+
+**Optional policy.** Default none requires an empty optional set. The sole opt-in mode allow-absent-or-skipped permits an explicitly listed optional case to be absent or skipped. Its actual failure or error still blocks. Required and optional sets cannot overlap. Unknown cases block. Persist omissions and optional skips as informational findings. This refines the Stage 01 exact-set proposal without relaxing required coverage.

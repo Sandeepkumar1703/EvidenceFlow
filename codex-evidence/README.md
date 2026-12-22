@@ -5,7 +5,7 @@ This ledger records the work of building the project. It cannot certify an appli
 | Stage | Evidence |
 | --- | --- |
 | 01 Understand | [First session](01-understand/2026-12-22-01.md) |
-| 02 Plan | [Reserved](02-plan/) |
+| 02 Plan | [Understand closeout and planning](02-plan/2026-12-22-02.md) |
 | 03 Build | [Reserved](03-build/) |
 | 04 Test | [Reserved](04-test/) |
 | 05 Review | [Reserved](05-review/) |
