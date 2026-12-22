@@ -1,0 +1,36 @@
+# Development evidence
+
+This ledger records the work of building the project. It cannot certify an application test. Use one dated Markdown entry per actual session in the relevant stage. If a thread spans stages, link its entries by a public alias and record each turn's scope separately. Empty stage directories reserve space only.
+
+| Stage | Evidence |
+| --- | --- |
+| 01 Understand | [First session](01-understand/2026-12-22-01.md) |
+| 02 Plan | [Reserved](02-plan/) |
+| 03 Build | [Reserved](03-build/) |
+| 04 Test | [Reserved](04-test/) |
+| 05 Review | [Reserved](05-review/) |
+| 06 Document | [Reserved](06-document/) |
+| 07 Ship | [Reserved](07-ship/) |
+| 08 Automate | [Reserved](08-automate/) |
+
+## Capture protocol
+
+1. Start with [the template](TEMPLATE.md). Use local date plus sequence for the public alias. Confirm stage, task, authorization and starting Git state. Run git check-ignore on the exact private destination before recording anything there.
+2. For this installation the active thread had a dated JSONL file under the user's Codex sessions directory. Match the runtime thread ID, session metadata ID and workspace before extracting any content. Never scan arbitrary sessions. If unavailable, rely on visible messages, actual tool results and manual notes. Do not infer user intent or reconstruct hidden reasoning.
+3. Keep original attachments, exact user and visible assistant messages, exact calls and command inputs, timestamps, call outcomes, approvals, model settings and usage snapshots in ignored private storage. Use one folder per session under private/ within this evidence directory. Preserve the original local log in place. Exclude private reasoning and system or developer messages from extracts. Retain paths and IDs only privately. Local files are sensitive and ignore rules do not encrypt them.
+4. Publishable entries are written separately from an allowlist. Summarize prompts and replies. Include relative paths, sanitized commands, observed outcomes, model and effort when exposed, usage cutoff, rationale, decisions, approvals and gaps. Exclude identifiers that link to private sessions, machine paths, employer references, raw outputs, personal data, secrets and credentials. Inspect git status, any staged diff and untracked files individually before sharing. No automatic upload.
+5. At the last available checkpoint record elapsed time from actual timestamps and the latest cumulative usage once. Do not add cumulative rows together, double-count cached input or mix prior turns into a single-turn claim. Use turn counters where available. Mark the live tail pending. At the next opportunity reconcile the last response, remaining calls, usage and end event from the same thread and turn. Note unavailable fields explicitly if the source was lost. Preserve earlier observations with corrections.
+
+Collection is procedural, supported by native Codex session logging and AGENTS.md. No custom watcher or unattended export is running. Session persistence, permissions, schema stability, approval-event visibility and final counter availability are not guaranteed. The local log remains the primary source for the tail beyond a private snapshot.
+
+## Challenge evidence map
+
+Weights are owner-provided, not awarded points.
+
+| Criterion | Weight | Evidence to retain |
+| --- | ---: | --- |
+| Lifecycle coverage and depth | 30 | Dated decisions and outputs across the eight stages |
+| Codex capability use and fit | 25 | Tool choice, commands, results, corrections and limitations |
+| Model and reasoning-effort discipline | 20 | Actual settings per turn, selection context and usage with provenance |
+| Working result and engineering craft | 15 | Reproducible runs, revision IDs, negative controls and reviews |
+| Problem worth solving and originality | 10 | Primary sources, existing alternatives and reviewer observations |

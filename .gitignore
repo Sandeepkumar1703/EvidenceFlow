@@ -1,0 +1,44 @@
+# Local evidence only. Public evidence is curated Markdown.
+.codex/
+.agents/
+.evidenceflow/
+codex-evidence/**/private/
+codex-evidence/**/raw/
+codex-evidence/**/transcripts/
+codex-evidence/**/artifacts/
+*.jsonl
+*.ndjson
+*.log
+*.sqlite*
+*.db
+*.dump
+
+# Credentials and machine settings
+.env
+.env.*
+!.env.example
+.aws/
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+settings.local.xml
+application-local.*
+.npmrc
+
+# JVM, JS, coverage and editor outputs
+target/
+build/
+.gradle/
+*.class
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
