@@ -1,0 +1,42 @@
+package ef;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+class PolicyTest {
+    @TempDir Path root;
+
+    @Test void syntheticPolicyRejectsAmbiguity() {
+        var ids = List.of("FeeTest#boundary");
+        assertThrows(IllegalArgumentException.class, () -> new Policy("r","1","s",ids,ids,"allow-absent-or-skipped"));
+        assertThrows(IllegalArgumentException.class, () -> new Policy("r","1","s",ids,List.of("X#x"),"none"));
+        assertThrows(IllegalArgumentException.class, () -> new Policy("r","1","s",List.of("X#x(int)"),List.of(),"none"));
+        assertThrows(IllegalArgumentException.class, () -> new Policy("r","1","s",List.of("X#x","X#x"),List.of(),"none"));
+    }
+
+    @Test void actualGitStatusInTemporaryFixture() throws Exception {
+        var dir = Files.createDirectory(root.resolve("test repo"));
+        var git = new Git(dir);
+        assertThrows(IOException.class, git::state);
+        assertThrows(IOException.class, () -> ProcessRun.execute(dir, List.of("missing-ef-test-git"), 1));
+        git.git("init","-b","main");
+        var f = Files.writeString(dir.resolve("file"),"one");
+        git.git("add","file");
+        git.git("-c","user.name=Codex","-c","user.email=codex@localhost.invalid","commit","-m","test fixture");
+        assertTrue(git.state().clean());
+        assertEquals(64, git.binding().length());
+        Files.writeString(f,"two");
+        assertFalse(git.state().clean());
+        git.git("add","file");
+        assertFalse(git.state().clean());
+        git.git("restore","--staged","file");
+        git.git("restore","file");
+        assertTrue(git.state().clean());
+        Files.writeString(dir.resolve("untracked"),"three");
+        assertFalse(git.state().clean());
+    }
+}

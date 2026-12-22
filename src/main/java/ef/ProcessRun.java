@@ -1,0 +1,51 @@
+package ef;
+
+import java.io.*;
+import java.nio.file.Path;
+import java.time.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+record ProcessRun(Instant startedAt, Instant endedAt, long elapsedMs, int exitCode,
+                  byte[] out, byte[] err, boolean truncated) {
+    private record Capture(byte[] data, boolean truncated) {}
+
+    private static Capture drain(InputStream stream) throws IOException {
+        try (stream) {
+            byte[] buf = stream.readNBytes(IO.MIB);
+            return new Capture(buf, stream.transferTo(OutputStream.nullOutputStream()) > 0);
+        }
+    }
+
+    static ProcessRun execute(Path dir, List<String> command, int seconds)
+            throws IOException, InterruptedException {
+        var pb = new ProcessBuilder(command).directory(dir.toFile());
+        pb.environment().keySet().removeIf(k -> k.startsWith("GIT_") || k.startsWith("MAVEN_")
+                || Set.of("_JAVA_OPTIONS", "JDK_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS", "CLASSPATH").contains(k));
+        pb.environment().put("GIT_TERMINAL_PROMPT", "0");
+        var pool = Executors.newVirtualThreadPerTaskExecutor();
+        Instant start = Instant.now();
+        long nanos = System.nanoTime();
+        var process = pb.start();
+        try {
+            process.getOutputStream().close();
+            var stdout = pool.submit(() -> drain(process.getInputStream()));
+            var stderr = pool.submit(() -> drain(process.getErrorStream()));
+            if (!process.waitFor(seconds, TimeUnit.SECONDS)) throw new InterruptedIOException("Timeout");
+            Instant end = Instant.now();
+            long duration = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - nanos);
+            Capture out = stdout.get(5, TimeUnit.SECONDS);
+            Capture err = stderr.get(5, TimeUnit.SECONDS);
+            return new ProcessRun(start, end, duration, process.exitValue(), out.data, err.data,
+                    out.truncated || err.truncated);
+        } catch (TimeoutException | ExecutionException e) {
+            throw new IOException("Process capture unavailable", e);
+        } finally {
+            if (process.isAlive()) {
+                process.descendants().forEach(ProcessHandle::destroyForcibly);
+                process.destroyForcibly();
+            }
+            pool.shutdownNow();
+        }
+    }
+}
