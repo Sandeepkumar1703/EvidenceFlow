@@ -22,7 +22,14 @@ public final class Main {
             return 2;
         }
         boolean json = args.length == 2;
-        out.println(json ? "{\"verdict\":\"UNAVAILABLE\",\"gate\":\"BLOCK\"}" : "UNAVAILABLE BLOCK");
-        return 3;
+        var engine = new Engine();
+        int code = engine.execute(java.nio.file.Path.of("").toAbsolutePath(), args[0]);
+        try {
+            out.println(engine.render(json));
+            return out.checkError() ? 3 : code;
+        } catch (java.io.IOException e) {
+            err.println("Output unavailable");
+            return 3;
+        }
     }
 }
