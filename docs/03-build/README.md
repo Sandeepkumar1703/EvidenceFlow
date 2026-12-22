@@ -29,6 +29,29 @@ The Maven project targets Java 21 with JUnit Jupiter, Surefire zero-test failure
 
 ## Foundation
 
-Run ef --help for the accepted command names. Invalid arguments return 2. Gate exit 0 means policy satisfied, 1 means blocked, 3 means operational failure. The foundation alone returns 3 until the engine is connected.
+Run ef --help for accepted commands. Invalid arguments return 2. Gate exit 0 means policy satisfied, 1 means blocked, 3 means operational failure. The CLI implements the [ten planned verdicts](../02-plan/decisions.md). Use --json after any of the four commands for structured results.
 
 Verified Temurin SHA-256 bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2 and valid signature with published fingerprint 3B04D753C9050D9A5D343F39843C48A565F8F04B. Verified Maven SHA-512 008350813d96c3c8acfb9aab794f4ee6604d6834a48b313201a4dbd37836b65b1a116dd1f70a6352155fd9cde0296574beb00ee74e9d3484ecd233932d298fe9 and valid signature with fingerprint 88BE34F94BDB2B5357044E2E3A387D43964143E3. Keys came from the publishers over HTTPS. GPG reported no personal trust certification. No owner trust was assigned.
+
+## Operating the CLI
+
+Work in the root of a dedicated, reviewed Git fixture. The engine checkout itself is not the fixture. The [experiment](experiment.md) includes the required pom.xml, ef-suite.json, source, tests and ignore conventions. Expect a single module and simple non-parameterized JUnit methods. Sort IDs by exact case. Keep the store and target output ignored. Commit the declaration and all inputs before initializing.
+
+| Command | Behavior |
+| --- | --- |
+| ef init | Bind the clean root to a local UUID and the reviewed build fingerprint. Existing registration must match. Supply the declaration yourself. |
+| ef run | Authorize execution of the current trusted project. Persist START, use a detached checkout, run tests offline, preserve observations and decide. |
+| ef verify | Recompute eligibility against the present checkout and retained bytes, without Maven execution. |
+| ef gate | Same verification semantics for a candidate. Exit 0 is only a passing test gate. |
+
+Inspect .evidenceflow/attempts locally for numbered history. Do not publish this directory. A changed build fingerprint blocks use of this registration. Review and use a fresh clone and registration for a different build profile. Preserve old history. A cleanup note indicates a retained worktree needing manual inspection. No force removal or automatic history repair.
+
+## Build decision records
+
+- **ADR 07 · trusted runner.** The project itself uses Wrapper 3.3.4. The fixture uses the approved direct Maven profile to avoid executing project-supplied batch files. Launch the verified Maven distribution via its Classworlds entry point with separate Java arguments. The manifest records logical Maven arguments. The private command.json contains the exact native vector. Check the toolchain files with a composite digest and the reviewed POM with a length-prefixed build digest. The versioned policy pins the logical command. A fresh worktree must agree with the source declaration and POM. The CLI expects a dedicated, reviewed POM and rejects .mvn configuration. It does not statically analyze every Maven profile or guarantee immutable transitive dependencies.
+- **ADR 08 · event layout.** Each attempt has an exclusive numbered directory, immutable START and one terminal record, or a blocking unfinished START. The store uses a single writer lock and same-directory atomic moves. Check sealed START digests before revision selection. Compare the execution receipt to manifest facts, recompute the inventory before parsing XML and derive results again. Optional session aliases are not emitted by the local collector. External imports, conflict quarantine and review state are outside this increment.
+- **ADR 09 · boundaries.** A local store is trusted against accidental drift, not an adversarial administrator. No signatures protect run records. Local Git configuration, project plugins and test code must be trusted. Offline Maven cannot prevent arbitrary test code from using the network. Pre/post snapshots miss transient edits. Filesystem checks cannot exclude every concurrent replacement or Windows reparse-point race. An interrupted write may require manual inspection. The runner timeout is 120 seconds, Git operations 20 seconds each, with bounded streams. Treat process-tree cleanup as best effort.
+
+## Current limitations
+
+The tested platform is Windows x64 with the portable versions above. Use the same account for setup, cache population and execution. Prefer a new shell for the initializer. The development machine's PowerShell execution policy was left unchanged. The CLI does not create policy templates or implement history, import or export yet. A process can fail with exit 1 for infrastructure reasons. Inspect reason codes before claiming an assertion failed. Measured verification exceeded the performance budget. See the [experiment report](experiment.md).

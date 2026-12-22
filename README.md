@@ -1,10 +1,12 @@
 # EvidenceFlow
 
-**Working name · Stage 02 Plan complete · Awaiting Build authorization**
+**Working name · Stage 03 Build in progress · B01–B07 demonstration complete**
 
-A developer runs tests, edits the code and commits again. Which revision does the green report describe? EvidenceFlow is a proposed local tool that would answer this question for a specific requirement and test suite. It would retain the earlier pass as history and block the new revision until it has qualifying evidence of its own.
+A developer runs tests, edits the code and commits again. Which revision does the green report describe? EvidenceFlow checks actual JUnit evidence for a declared suite on the current clean Git revision. A previous pass stays in local history. A new revision needs its own run.
 
-The approved first milestone is a local Java 21 CLI with Maven and JUnit 5. Only a complete passing required suite on the same clean revision can qualify. The [planning record](docs/02-plan/README.md) specifies evidence, failure handling and the future A–D experiment. There is no application to run yet. Spring Boot, React, PostgreSQL and Docker runtime remain deferred.
+See [Windows setup and CLI usage](docs/03-build/README.md) and the [actual parcel experiment](docs/03-build/experiment.md). The four local commands are ef init, ef run, ef verify and ef gate. Use only trusted, reviewed Maven fixtures. A PASS covers the declared test policy only.
+
+History browsing and external import (B08), export and review handoff (B09) remain pending. Spring Boot, React, PostgreSQL and Docker runtime remain deferred.
 
 ## Project record
 
@@ -21,4 +23,4 @@ Solo entry for the GeeksforGeeks Build with Codex One-Month Challenge. Workshop 
 | [Development evidence](codex-evidence/README.md) | Eight stages, private capture and sanitized records |
 | [Agent instructions](AGENTS.md) | Stage boundaries and evidence responsibilities |
 
-A session record documents how the project was developed. Only an actual, qualifying test execution could satisfy the proposed test gate.
+A session record documents development. Only an eligible test execution can satisfy the test gate.
