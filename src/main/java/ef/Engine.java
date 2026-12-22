@@ -141,6 +141,12 @@ final class Engine {
         }
         var parsed = Reports.parse(actual.bytes());
         require(parsed.equals(m.results()));
+        var receipt = a.dir().resolve("process.json");
+        if (Files.notExists(receipt, NOFOLLOW_LINKS)
+                || !m.execution().equals(decode(read(receipt, MIB), Manifest.Execution.class))) {
+            decision.add(INTEGRITY_FAILURE, "PROCESS_RECORD_MISMATCH");
+            return;
+        }
         output.put("results", parsed);
         output.put("runnerExit", m.execution().exitCode());
         decision.outcomes(m.suite(), parsed, m.execution().exitCode());

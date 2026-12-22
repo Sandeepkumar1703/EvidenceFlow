@@ -68,6 +68,26 @@ class StoreTest {
         }
     }
 
+    @Test void changingStartCannotHideLatestAttempt() throws Exception {
+        var home = root.resolve("store");
+        var inputs = new Policy.Inputs(p, "1".repeat(64), "build");
+        try (var s = new Store(home, "root", "build", true)) {
+            s.begin(inputs, "a".repeat(40)).finish("2".repeat(64), "");
+            var latest = s.begin(inputs, "a".repeat(40));
+            latest.finish("", "INCOMPLETE");
+            Path file = latest.dir().resolve("start.json");
+            String modified = java.nio.file.Files.readString(file).replace("a".repeat(40),"b".repeat(40));
+            java.nio.file.Files.writeString(file, modified);
+        }
+        try (var s = new Store(home, "root", "build", false)) {
+            var decision = new Decision();
+            s.load(decision);
+            s.select(p,"a".repeat(40),decision);
+            decision.outcomes(p, new Results(a,a,none,none,none), 0);
+            assertEquals(INTEGRITY_FAILURE, decision.primary());
+        }
+    }
+
     void check(Decision.Verdict v, Results r) {
         var d = new Decision();
         d.outcomes(p,r,0);

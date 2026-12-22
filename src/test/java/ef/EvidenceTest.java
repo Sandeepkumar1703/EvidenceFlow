@@ -75,10 +75,17 @@ class EvidenceTest {
             assertThrows(IllegalArgumentException.class, () -> Manifest.checked(
                     new String(data,UTF_8).replace(commit,"deadbeef").getBytes(UTF_8)));
             publish(a.dir().resolve("manifest.json"), data);
+            publish(a.dir().resolve("process.json"), encode(m.execution()));
             a.finish(sha(data), "");
             var current = new Engine();
             current.inspect(a, inputs, null);
             assertEquals(PASS,current.decision.primary());
+            Files.writeString(a.dir().resolve("process.json"),
+                    JSON.writeValueAsString(m.execution()).replace("\"exitCode\":0","\"exitCode\":1"));
+            var mismatch = new Engine();
+            mismatch.inspect(a, inputs, null);
+            assertTrue(mismatch.decision.findings().get(INTEGRITY_FAILURE).contains("PROCESS_RECORD_MISMATCH"));
+            Files.write(a.dir().resolve("process.json"), encode(m.execution()));
             Files.writeString(report, XML.replace("threshold","different"));
             var altered = new Engine();
             altered.inspect(a, inputs, null);

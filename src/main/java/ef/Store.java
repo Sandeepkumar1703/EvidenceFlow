@@ -61,7 +61,18 @@ final class Store implements AutoCloseable {
         try (var paths = Files.list(safe(home.resolve("attempts")))) {
             for (var dir : paths.limit(10001).sorted().toList()) {
                 require(attempts.size() < 10000);
-                var start = decode(read(safe(dir).resolve("start.json"), MIB), Start.class);
+                var bytes = read(safe(dir).resolve("start.json"), MIB);
+                var start = decode(bytes, Start.class);
+                // Validate routing data before filtering by revision. Otherwise changing
+                // the newest failed attempt's commit could resurrect an older pass.
+                var attempt = new Attempt(dir, start);
+                var end = attempt.end();
+                if (end != null) {
+                    if (!start.evidenceId.equals(end.evidenceId))
+                        d.add(CONFLICTING_EVIDENCE, "END_ID");
+                    if (!sha(bytes).equals(end.startSha256))
+                        d.add(INTEGRITY_FAILURE, "START_CHANGED");
+                }
                 require(registration.id.equals(start.repositoryId) && start.evidenceId.version() == 4
                         && start.commit.matches("[0-9a-f]{40}([0-9a-f]{24})?")
                         && start.policySha256.matches("[0-9a-f]{64}")
@@ -71,7 +82,7 @@ final class Store implements AutoCloseable {
                         || !dir.getFileName().toString().equals(number(start.sequence))) {
                     d.add(CONFLICTING_EVIDENCE, "AMBIGUOUS_ORDER_OR_ID");
                 }
-                attempts.add(new Attempt(dir, start));
+                attempts.add(attempt);
             }
         }
     }
