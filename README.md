@@ -1,6 +1,6 @@
 # EvidenceFlow
 
-See the [current acceptance matrix](docs/08-automate/README.md) and [candidate validation](codex-evidence/08-automate/2026-12-27-06.md). N4 missed three of ten runs. N6/T19 scored 11/12. Release remains blocked.
+See the [current acceptance matrix](docs/08-automate/README.md) and [candidate validation](codex-evidence/08-automate/2026-12-27-07.md). Warm N4 passed 10/10 on 6328153. N6/T19 scored 11/12. Release remains blocked.
 
 **Local-first test evidence for exact Git revisions.** EvidenceFlow checks whether a declared JUnit suite actually ran and passed on the current clean commit. A green result for one commit does not carry forward to a different commit.
 

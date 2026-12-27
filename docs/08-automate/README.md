@@ -1,15 +1,15 @@
 # Stage 08 · Automate
 
-## Current acceptance matrix at 976e28d
+## Current acceptance matrix at 6328153
 
-See the [validation record](../../codex-evidence/08-automate/2026-12-27-06.md). The [approved criteria](../01-understand/acceptance.md) remain unchanged. Local records cover all eight requested stages. Official competition eligibility and acceptance remain unverified.
+See the [validation record](../../codex-evidence/08-automate/2026-12-27-07.md). The [approved criteria](../01-understand/acceptance.md) remain unchanged. Local records cover all eight requested stages. Official competition eligibility and acceptance remain unverified.
 
 | Stage | Verified scope | Status |
 |---|---|---|
 | Understand | [Problem and users](../01-understand/brief.md) | Documented |
 | Plan | [Architecture](../02-plan/architecture.md) and [tests](../02-plan/testing.md) | Documented |
 | Build | [Milestones](../03-build/traceability.md), seven CLI operations, two identical clean builds | Passed for exercised scope |
-| Test | [Historical matrix](../04-test/README.md) plus 50/50 twice and fresh revision demo | Partial |
+| Test | [Historical matrix](../04-test/README.md) plus 51/51 twice and fresh revision demo | Partial |
 | Review | [Engineering review](../05-review/README.md) and current advisory review | Recorded, residual risks open |
 | Document | [Guide](../06-document/README.md) and current addenda | Documented |
 | Ship | [Local candidate](../07-ship/README.md) | Release blocked |
@@ -19,8 +19,8 @@ See the [validation record](../../codex-evidence/08-automate/2026-12-27-06.md). 
 |---|---|
 | E1–E5, X1–X12, N1–N3, N5 | [Prior review](../05-review/traceability.md) retained for exercised cases. Rechecked exact revisions, receipt hashes, failure, stale gating, replay and redaction. No fresh exhaustive variant or network-isolation claim. |
 | T01–T17 and T20 | Prior tested paths retained. T03/T12 partial for reverted changes and concurrent swaps. Process kill does not establish power-loss recovery. |
-| N4 / T18 | Failed latency 7/10. Observed memory passed with sampling limits. |
-| N6 / T19 | Unresolved, 11/12. Retain both reported timing sets and earlier assisted failure. |
+| N4 / T18 | Warm latency passed 10/10 on 6328153. Earlier 7/10 retained. Observed memory passed with sampling limits. |
+| N6 / T19 | Unresolved, 11/12. Fresh cards prepared only. Retain both reported timing sets and earlier assisted failure. |
 | N7 | Pending human review. No release approval. |
 
 ### Current automation

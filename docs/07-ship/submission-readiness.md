@@ -1,12 +1,13 @@
 # Competition submission preparation checklist
 
-**Current candidate 976e28d · release withheld.** N4 unresolved at 7/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-27-06.md) and [current matrix](../08-automate/README.md).
+**Current candidate 6328153 · release withheld.** Warm N4 passed 10/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-27-07.md) and [current matrix](../08-automate/README.md).
 
 ## Current submission checks
 
 - [x] All eight local stages have dated records. Source, Git history, AGENTS.md, developer guide, tests, runnable JAR and checksum are present.
 - [x] Project licensing selected and packaged attribution checks exercised.
-- [ ] Resolve N4, complete a fresh unaided timed N6 assessment and review build-tool advisories, licensing and residual risks.
+- [x] Warm N4 passed and both targeted plugin dependency fixes verified.
+- [ ] Complete a fresh unaided timed N6 assessment and review licensing, broader dependency coverage and residual risks.
 - [ ] Inspect the exact draft inventory, privacy, digest and size before owner acceptance. Rebuild if the approved record changes.
 - [ ] Confirm invitation, eligibility, required format, deadline, public repository and post rules. The [public page](https://www.geeksforgeeks.org/build-with-codex) mentions a live repo and public post. It does not establish all eight detailed criteria or the upload format. The local 10,000,000-byte cap applies.
 - [ ] Obtain separate N7 review and explicit owner permissions before any publication or submission.
