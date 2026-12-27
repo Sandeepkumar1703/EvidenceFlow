@@ -35,9 +35,13 @@ public final class Main {
             err.println(USAGE);
             return 2;
         }
-        long startup = Profile.start();
-        IO.JSON.getFactory();
-        Profile.stop("cli", startup);
+        // Initialize the mapper while Git starts. JVM class initialization
+        // blocks the first IO user until the same strict mapper is ready.
+        Thread.ofPlatform().daemon().name("ef-json").start(() -> {
+            long startup = Profile.start();
+            IO.JSON.getFactory();
+            Profile.stop("cli", startup);
+        });
         var engine = new Engine();
         int code = engine.execute(java.nio.file.Path.of("").toAbsolutePath(), op, parameter ? words.getFirst() : null, limit);
         try {
