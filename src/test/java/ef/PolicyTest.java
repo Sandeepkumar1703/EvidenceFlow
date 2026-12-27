@@ -43,10 +43,12 @@ class PolicyTest {
     }
 
     @Test void subprocessTimeoutRetainsBoundedPartialLogsWithoutInventingAnExit() throws Exception {
-        String script = "[Console]::Out.WriteLine('timeout-stdout'); [Console]::Out.Flush(); "
-                + "[Console]::Error.WriteLine('timeout-stderr'); [Console]::Error.Flush(); Start-Sleep -Seconds 4";
+        // Emit both markers before the comparatively slow PowerShell startup.
+        Files.writeString(root.resolve("markers.cmd"), String.join("\r\n",
+                "@echo off", "echo timeout-stdout", "echo timeout-stderr 1>&2",
+                "powershell.exe -NoProfile -Command Start-Sleep -Seconds 4", ""));
         var run = ProcessRun.execute(root,
-                List.of("powershell.exe", "-NoProfile", "-Command", script), 1);
+                List.of("cmd.exe", "/d", "/c", "markers.cmd"), 1);
         assertTrue(run.timedOut());
         assertNull(run.exitCode());
         assertTrue(new String(run.out()).contains("timeout-stdout"));
