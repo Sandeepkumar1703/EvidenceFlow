@@ -11,11 +11,12 @@ The CLI provides seven operations: `init`, `run`, `verify`, `gate`, `history`, `
 - [Stage 04 actual test results](docs/04-test/README.md)
 - [Stage 05 engineering review](docs/05-review/README.md)
 - [Current requirements traceability](docs/06-document/traceability.md)
+- [Stage 07 local candidate and release decision](docs/07-ship/README.md)
 - [Sanitized Codex lifecycle evidence](codex-evidence/README.md)
 
 ## Current status
 
-Stages 01–06 (Understand, Plan, Build, Test, Review and Document) have been completed as work stages. Acceptance is not fully satisfied: N4 is unresolved on the reviewed artifact, N6/T19 failed, N7 human release review is pending, and documented race and dependency-review limitations remain. Stage 07 Ship has not started. See the [current traceability](docs/06-document/traceability.md); do not treat historical passes as current approval.
+Stages 01–07 (Understand, Plan, Build, Test, Review, Document and local Ship preparation) have been completed as work stages. Release authorization is withheld: N4 remains unresolved, N6/T19 failed, N7 human review is pending, the source license is undecided, and race/dependency-review limitations remain. Stage 08 Automate has not been authorized. See the [Stage 07 closeout](docs/07-ship/README.md); do not treat historical passes as current approval.
 
 The supported development baseline recorded for the Windows x64 project environment is Temurin JDK 21.0.13.1+2, Maven 3.10.3, the committed Maven Wrapper, Git and a populated local Maven cache. Follow the [setup guide](docs/06-document/README.md#installation-and-setup). Review a fixture before executing its build: Maven tests run with the user's local permissions and are not sandboxed.
 

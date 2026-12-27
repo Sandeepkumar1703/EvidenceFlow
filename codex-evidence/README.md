@@ -10,7 +10,7 @@ This ledger records the work of building the project. It cannot certify an appli
 | 04 Test | [Execution and measured gaps](04-test/2026-12-27-01.md) · [N4, security coverage and N6 continuation](04-test/2026-12-27-02.md) · [N6 feedback and final verification](04-test/2026-12-27-03.md) |
 | 05 Review | [Engineering review](05-review/2026-12-27-01.md) |
 | 06 Document | [Developer/reviewer guide and traceability](../docs/06-document/README.md) · [Stage 06 session record](06-document/2026-12-27-01.md) |
-| 07 Ship | [Reserved](07-ship/) |
+| 07 Ship | [Local release preparation and readiness assessment](../docs/07-ship/README.md) · [Stage 07 session record](07-ship/2026-12-27-01.md) |
 | 08 Automate | [Reserved](08-automate/) |
 
 ## Capture protocol

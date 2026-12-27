@@ -1,0 +1,32 @@
+# Competition submission preparation checklist
+
+**Status:** local preparation only. No public repository, public post, submission, screenshot upload or confirmation was created.
+
+The official [GeeksforGeeks Build with Codex page](https://www.geeksforgeeks.org/build-with-codex) currently describes a live Codex build, a public post and a certificate issued on successful submission. Its visible page does not enumerate every repository or upload field. The [official activation guide](https://media.geeksforgeeks.org/auth-dashboard-uploads/main.pdf#page=4) shows submitting an activation-summary screenshot through its form; the challenge prompt appears on page 3. Recheck the actual invitation/form and any competition rules at the time of a future submission. Requirements below marked “owner-provided” come from the user's Stage 07 checklist, not from an independently confirmed form field.
+
+## Local preparation
+
+- [x] Project source and genuine local Git history preserved (14 commits at Stage 07 start; Stage 07 closeout commit will be added locally).
+- [x] `AGENTS.md` retained and updated to reflect local-only Stage 07 authorization and unapproved Stage 08.
+- [x] Automated regression suite: 50 passed, 0 failed/errors/skipped on clean source worktree.
+- [x] Runnable Java 21 candidate and SHA-256 sidecar prepared locally. No live URL exists.
+- [x] Eight-stage evidence index prepared; Stages 01–07 have records, but Stage 08 Automate is not authorized or complete.
+- [x] Evidence Pack structure and 10 MB maximum recorded; actual pack has not been assembled or sized.
+- [x] Attribution distinguishes Codex work from manual ChatGPT-assisted recovery and AI-assisted N6 responses.
+- [ ] Resolve N4 (final candidate is 7/10 under 2 seconds).
+- [ ] Obtain valid independent N6/T19 usability result; protocol is ready, no participant result exists.
+- [ ] Complete N7 human release review; checklist remains unsigned.
+- [ ] Decide the project source license and complete third-party notice review.
+
+## Future owner-authorized submission checks (owner-provided criteria)
+
+- [ ] Confirm public GitHub repository requirements and access, then obtain explicit approval before creating or pushing a public repo.
+- [ ] Confirm whether submission requires a live URL or accepts a runnable release. The current candidate is local only; no deployment is authorized.
+- [ ] Confirm final challenge form, report length, screenshot/evidence formats, deadline and any Codex-only attribution rule from official materials.
+- [ ] Review Stage 01–08 coverage, dates, actual model labels/settings, failures, tests, final source revision and artifact hash.
+- [ ] Assemble only approved sanitized evidence; exclude private transcripts, raw logs, fixture stores, machine paths and personal data.
+- [ ] Measure the completed Codex Evidence Pack and confirm it is at or below 10 MB; inspect every included file.
+- [ ] Complete separate human N7 review and obtain explicit approval to ship/submit.
+- [ ] Submit only after all criteria and permissions are confirmed; retain the actual confirmation. This step has not occurred.
+
+Stage 08 remains an outstanding lifecycle stage. This checklist does not imply that all eight stages are complete or that the project is ready to submit.

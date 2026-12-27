@@ -215,5 +215,6 @@ The eventual Codex Evidence Pack must remain at or below the official 10 MB maxi
 | 04 Test | [Test report](../04-test/README.md) and [original N6 responses](../04-test/n6-responses.md) | Execution closed; 50 tests passed; N6/T19 failed and current acceptance is not fully passed. |
 | 05 Review | [Review report](../05-review/README.md) | Review completed; N4/N6 unresolved, N7 pending and limitations retained. |
 | 06 Document | This guide and [documentation traceability](traceability.md) | Documentation completed. Native session transcript, reasoning effort and usage counters unavailable. |
+| 07 Ship | [Local candidate and readiness assessment](../07-ship/README.md) | Local preparation completed; release authorization withheld; Stage 08 not authorized. |
 
 The manual ChatGPT-assisted setup/recovery described in the Stage 03 evidence is not represented as Codex work. Later Codex test/review/documentation actions are attributed to their own dated records. No hidden reasoning, missing transcript, human timing, model setting or usage figure is reconstructed.
