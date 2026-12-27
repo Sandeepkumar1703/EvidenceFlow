@@ -1,5 +1,7 @@
 # Development evidence
 
+[Stage 08 remediation and resumed validation](08-automate/2026-12-27-06.md) covers the upgraded runtime, two clean builds, N4, N6 and the draft controls.
+
 This ledger records the work of building the project. It cannot certify an application test. Use one dated Markdown entry per actual session in the relevant stage. If a thread spans stages, link its entries by a public alias and record each turn's scope separately. Empty stage directories reserve space only.
 
 | Stage | Evidence |

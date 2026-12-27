@@ -1,5 +1,34 @@
 # Stage 08 · Automate
 
+## Current acceptance matrix at 976e28d
+
+See the [validation record](../../codex-evidence/08-automate/2026-12-27-06.md). The [approved criteria](../01-understand/acceptance.md) remain unchanged. Local records cover all eight requested stages. Official competition eligibility and acceptance remain unverified.
+
+| Stage | Verified scope | Status |
+|---|---|---|
+| Understand | [Problem and users](../01-understand/brief.md) | Documented |
+| Plan | [Architecture](../02-plan/architecture.md) and [tests](../02-plan/testing.md) | Documented |
+| Build | [Milestones](../03-build/traceability.md), seven CLI operations, two identical clean builds | Passed for exercised scope |
+| Test | [Historical matrix](../04-test/README.md) plus 50/50 twice and fresh revision demo | Partial |
+| Review | [Engineering review](../05-review/README.md) and current advisory review | Recorded, residual risks open |
+| Document | [Guide](../06-document/README.md) and current addenda | Documented |
+| Ship | [Local candidate](../07-ship/README.md) | Release blocked |
+| Automate | Offline verification, packaging, link and draft controls | Local only, owner review pending |
+
+| Requirement | Disposition |
+|---|---|
+| E1–E5, X1–X12, N1–N3, N5 | [Prior review](../05-review/traceability.md) retained for exercised cases. Rechecked exact revisions, receipt hashes, failure, stale gating, replay and redaction. No fresh exhaustive variant or network-isolation claim. |
+| T01–T17 and T20 | Prior tested paths retained. T03/T12 partial for reverted changes and concurrent swaps. Process kill does not establish power-loss recovery. |
+| N4 / T18 | Failed latency 7/10. Observed memory passed with sampling limits. |
+| N6 / T19 | Unresolved, 11/12. Retain both reported timing sets and earlier assisted failure. |
+| N7 | Pending human review. No release approval. |
+
+### Current automation
+
+Use the commands below. Task all runs verify, links and packaging. Task pack runs separately against committed scripts/pack.allow blob IDs. Review each proposed document before changing its pin. A new draft goes to target/final-draft/EvidenceFlow-DRAFT.zip with a SHA-256 sidecar. Choose a fresh target child with -PackDirectory for a repeat. The hard cap is 10,000,000 bytes including ZIP overhead. Repository links refer to the recorded commit. No automated check authorizes distribution.
+
+## Original Stage 08 record
+
 **Scope:** local repeatable checks and a screened Evidence Pack draft. No hosted workflow, publication, upload, deployment or submission is configured.
 
 ## Commands

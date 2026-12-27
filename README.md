@@ -1,5 +1,7 @@
 # EvidenceFlow
 
+See the [current acceptance matrix](docs/08-automate/README.md) and [candidate validation](codex-evidence/08-automate/2026-12-27-06.md). N4 missed three of ten runs. N6/T19 scored 11/12. Release remains blocked.
+
 **Local-first test evidence for exact Git revisions.** EvidenceFlow checks whether a declared JUnit suite actually ran and passed on the current clean commit. A green result for one commit does not carry forward to a different commit.
 
 The CLI provides seven operations: `init`, `run`, `verify`, `gate`, `history`, `import` and `export`. A PASS means **ALLOW_TEST_GATE_ONLY**. It is not a security certification, complete test coverage, human release approval or deployment authorization.

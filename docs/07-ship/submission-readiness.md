@@ -1,5 +1,18 @@
 # Competition submission preparation checklist
 
+**Current candidate 976e28d · release withheld.** N4 unresolved at 7/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-27-06.md) and [current matrix](../08-automate/README.md).
+
+## Current submission checks
+
+- [x] All eight local stages have dated records. Source, Git history, AGENTS.md, developer guide, tests, runnable JAR and checksum are present.
+- [x] Project licensing selected and packaged attribution checks exercised.
+- [ ] Resolve N4, complete a fresh unaided timed N6 assessment and review build-tool advisories, licensing and residual risks.
+- [ ] Inspect the exact draft inventory, privacy, digest and size before owner acceptance. Rebuild if the approved record changes.
+- [ ] Confirm invitation, eligibility, required format, deadline, public repository and post rules. The [public page](https://www.geeksforgeeks.org/build-with-codex) mentions a live repo and public post. It does not establish all eight detailed criteria or the upload format. The local 10,000,000-byte cap applies.
+- [ ] Obtain separate N7 review and explicit owner permissions before any publication or submission.
+
+## Original Stage 07 snapshot
+
 **Status:** local preparation only. No public repository, public post, submission, screenshot upload or confirmation was created.
 
 The official [GeeksforGeeks Build with Codex page](https://www.geeksforgeeks.org/build-with-codex) currently describes a live Codex build, a public post and a certificate issued on successful submission. Its visible page does not enumerate every repository or upload field. The [official activation guide](https://media.geeksforgeeks.org/auth-dashboard-uploads/main.pdf#page=4) shows submitting an activation-summary screenshot through its form; the challenge prompt appears on page 3. Recheck the actual invitation/form and any competition rules at the time of a future submission. Requirements below marked “owner-provided” come from the user's Stage 07 checklist, not from an independently confirmed form field.

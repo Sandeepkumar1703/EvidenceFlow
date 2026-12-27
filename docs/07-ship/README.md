@@ -1,5 +1,11 @@
 # Stage 07 · Ship — local preparation closeout
 
+**Current candidate 976e28d · release withheld.** N4 unresolved at 7/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-27-06.md) and [current matrix](../08-automate/README.md).
+
+The Ship record below describes its original candidate. Stage 08 subsequently received local authorization. The current JAR matches both clean builds. Keep build-tool advisories, remaining attribution review and the private draft review open.
+
+## Original Stage 07 report
+
 **Disposition:** Local release preparation is complete. **Release authorization is withheld.** No public repository, push, deployment, competition submission or upload was made. Stage 08 is not authorized.
 
 ## Candidate

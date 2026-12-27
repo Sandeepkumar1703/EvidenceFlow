@@ -1,5 +1,9 @@
 # Stage 06 documentation traceability
 
+**Current candidate 976e28d · release withheld.** N4 unresolved at 7/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-27-06.md) and [current matrix](../08-automate/README.md).
+
+## Historical documentation coverage
+
 This matrix maps the owner's Stage 06 documentation requirements to the published project record. `Documented` does not mean the related acceptance criterion passed. Historical evidence remains unchanged and is distinguished from current status.
 
 | Documentation requirement | Canonical location | Coverage / current status |
