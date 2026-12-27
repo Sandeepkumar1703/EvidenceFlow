@@ -11,7 +11,8 @@ record Git(Path root) {
     record Observation(String binding, State state) {}
 
     String git(String... args) throws IOException, InterruptedException {
-        var command = new ArrayList<>(List.of("git", "--no-optional-locks", "-c", "core.fsmonitor=false"));
+        var command = new ArrayList<>(List.of("git", "--no-optional-locks", "-c", "core.fsmonitor=false",
+                "-c", "safe.directory=" + root));
         command.addAll(List.of(args));
         long started = Profile.start();
         var p = ProcessRun.execute(root, command, 20);

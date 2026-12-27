@@ -38,5 +38,7 @@ class PolicyTest {
         assertTrue(git.state().clean());
         Files.writeString(dir.resolve("untracked"),"three");
         assertFalse(git.state().clean());
+        assertEquals(dir.toRealPath().toString().replace('\\','/'),
+                git.git("rev-parse","--show-toplevel").replace('\\','/'));
     }
 }
