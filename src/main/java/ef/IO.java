@@ -76,6 +76,25 @@ final class IO {
         return path;
     }
 
+    static Path localDirectory(Path path) throws IOException {
+        require(!path.toString().startsWith("\\\\"));
+        Path absolute = path.toAbsolutePath();
+        Path component = absolute.getRoot();
+        for (Path name : absolute) {
+            require(!name.toString().equals(".."));
+            if (name.toString().equals(".")) continue;
+            component = safe(component.resolve(name));
+        }
+        require(Files.isDirectory(component, NOFOLLOW_LINKS));
+        return component;
+    }
+
+    static Path directory(Path path) throws IOException {
+        if (Files.notExists(path, NOFOLLOW_LINKS)) Files.createDirectory(path);
+        require(Files.isDirectory(safe(path), NOFOLLOW_LINKS));
+        return path;
+    }
+
     static byte[] read(Path path, int max) throws IOException {
         require(Files.isRegularFile(safe(path), NOFOLLOW_LINKS) && Files.size(path) <= max);
         try (var stream = Files.newInputStream(path, NOFOLLOW_LINKS)) {

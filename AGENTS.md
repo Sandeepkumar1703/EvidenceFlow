@@ -1,6 +1,6 @@
 # Working agreement
 
-EvidenceFlow is a temporary name. This is a solo, local-first project. The owner approved Stage 02 closeout and Stage 03 Build through B07, including a separate trusted local fixture, portable Temurin 21, Maven bootstrap, wrapper, required dependency downloads and process-only environment setup. Stop before B08 and B09 in this session. Do not advance to Stage 04 without owner approval. No publication, system-wide installation or service startup.
+EvidenceFlow is a temporary name. This is a solo, local-first project. The owner approved Stage 03 through B09, hardening, profiling, submission preparation and Build closeout, then explicitly authorized Stage 04 Test after closeout. Do not advance to Stage 05 without owner approval. No publication, system-wide installation or service startup. Preserve the original parcel-demo repository and its evidence. Use separate new local repositories for demonstrations and synthetic measurements.
 
 Use Java 21, Maven and JUnit 5 for the future local CLI. Require deterministic exact-revision verification, a clean tree, complete required suites, zero skipped required tests and an explicit policy for optional tests. Defer Spring Boot, React, PostgreSQL and Docker runtime until the engine demonstrates value.
 

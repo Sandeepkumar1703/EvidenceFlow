@@ -1,12 +1,12 @@
 # EvidenceFlow
 
-**Working name · Stage 03 Build in progress · B01–B07 demonstration complete**
+**Working name · Stage 03 Build closed · Stage 04 Test authorized**
 
 A developer runs tests, edits the code and commits again. Which revision does the green report describe? EvidenceFlow checks actual JUnit evidence for a declared suite on the current clean Git revision. A previous pass stays in local history. A new revision needs its own run.
 
-See [Windows setup and CLI usage](docs/03-build/README.md) and the [actual parcel experiment](docs/03-build/experiment.md). The four local commands are ef init, ef run, ef verify and ef gate. Use only trusted, reviewed Maven fixtures. A PASS covers the declared test policy only.
+See [Windows setup and CLI usage](docs/03-build/README.md) and the [actual parcel experiment](docs/03-build/experiment.md). The seven local operations are ef init, ef run, ef import, ef verify, ef history, ef gate and ef export. Use only trusted, reviewed Maven fixtures. A PASS covers the declared test policy only.
 
-History browsing and external import (B08), export and review handoff (B09) remain pending. Spring Boot, React, PostgreSQL and Docker runtime remain deferred.
+History, import and export are implemented. Stage 03 closes with the B01–B09 implementation evidence and measured N4 result; the complete Stage 04 test gate remains in progress. Export records test-gate facts and a revision-bound review template; it leaves manual review pending and never grants release approval. Spring Boot, React, PostgreSQL and Docker runtime remain deferred. See the [Stage 03 traceability and test baseline](docs/03-build/traceability.md).
 
 ## Project record
 

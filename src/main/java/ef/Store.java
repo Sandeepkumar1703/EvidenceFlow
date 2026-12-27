@@ -31,6 +31,15 @@ final class Store implements AutoCloseable {
     final Registration registration;
     private final FileChannel channel;
     private final List<Attempt> attempts = new ArrayList<>();
+    private final List<Imports.Claim> claims = new ArrayList<>();
+
+    List<Attempt> newestFirst() { return Collections.unmodifiableList(attempts.reversed()); }
+    List<Imports.Claim> claims() { return Collections.unmodifiableList(claims); }
+
+    void conflicts(Attempt a, Decision d) {
+        if (claims.stream().anyMatch(c -> c.conflicts().contains(a.start.evidenceId)))
+            d.add(CONFLICTING_EVIDENCE, "CONTRADICTORY_IMPORT");
+    }
 
     Store(Path home, String binding, String build, boolean init) throws IOException {
         if (init && Files.notExists(home, NOFOLLOW_LINKS)) Files.createDirectory(home);
@@ -85,6 +94,7 @@ final class Store implements AutoCloseable {
                 attempts.add(attempt);
             }
         }
+        claims.addAll(Imports.list(home));
     }
 
     private static String number(int seq) { return String.format(Locale.ROOT, "%08d", seq); }
@@ -113,7 +123,7 @@ final class Store implements AutoCloseable {
         return historical;
     }
 
-    // Reconciliation primitive only. External import is deferred to B08.
+    // Compare exact content only after independent schema and inventory checks.
     static boolean identicalReplay(End end, byte[] incoming, Decision d) {
         if (end.manifestSha256.equals(sha(incoming))) return true;
         d.add(CONFLICTING_EVIDENCE, "ID_REUSED");

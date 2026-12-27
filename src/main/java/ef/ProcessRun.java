@@ -26,22 +26,24 @@ record ProcessRun(Instant startedAt, Instant endedAt, long elapsedMs, int exitCo
         var pool = Executors.newVirtualThreadPerTaskExecutor();
         Instant start = Instant.now();
         long nanos = System.nanoTime();
-        var process = pb.start();
+        Process process = null;
         try {
-            process.getOutputStream().close();
-            var stdout = pool.submit(() -> drain(process.getInputStream()));
-            var stderr = pool.submit(() -> drain(process.getErrorStream()));
-            if (!process.waitFor(seconds, TimeUnit.SECONDS)) throw new InterruptedIOException("Timeout");
+            Process started = pb.start();
+            process = started;
+            started.getOutputStream().close();
+            var stdout = pool.submit(() -> drain(started.getInputStream()));
+            var stderr = pool.submit(() -> drain(started.getErrorStream()));
+            if (!started.waitFor(seconds, TimeUnit.SECONDS)) throw new InterruptedIOException("Timeout");
             Instant end = Instant.now();
             long duration = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - nanos);
             Capture out = stdout.get(5, TimeUnit.SECONDS);
             Capture err = stderr.get(5, TimeUnit.SECONDS);
-            return new ProcessRun(start, end, duration, process.exitValue(), out.data, err.data,
+            return new ProcessRun(start, end, duration, started.exitValue(), out.data, err.data,
                     out.truncated || err.truncated);
         } catch (TimeoutException | ExecutionException e) {
             throw new IOException("Process capture unavailable", e);
         } finally {
-            if (process.isAlive()) {
+            if (process != null && process.isAlive()) {
                 process.descendants().forEach(ProcessHandle::destroyForcibly);
                 process.destroyForcibly();
             }

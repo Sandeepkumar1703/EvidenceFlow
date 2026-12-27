@@ -26,23 +26,38 @@ record Manifest(int schemaVersion, UUID evidenceId, UUID repositoryId, int seque
     record Configuration(String policySha256, String buildSha256, String toolchainSha256) {}
     record Provenance(String source, String collectorVersion, List<String> limitations) {}
 
-    static JsonSchema schema() throws IOException {
+    private static JsonSchema definition;
+    static synchronized JsonSchema schema() throws IOException {
+        if (definition != null) return definition;
         var factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V7);
-        try (var meta = Manifest.class.getResourceAsStream("/draft-07/schema");
-             var schema = Manifest.class.getResourceAsStream("/manifest.schema.json")) {
-            if (meta == null || schema == null) throw new IOException("Missing schema");
+        try (var schema = Manifest.class.getResourceAsStream("/manifest.schema.json")) {
+            if (schema == null) throw new IOException("Missing schema");
             var tree = JSON.readTree(schema);
-            if (!factory.getSchema(meta).validate(tree).isEmpty()) throw new IOException("Invalid schema");
-            return factory.getSchema(tree);
+            definition = factory.getSchema(tree);
+            return definition;
         }
     }
 
     static Manifest checked(byte[] bytes) throws IOException {
-        Manifest m = decode(bytes, Manifest.class);
-        require(schema().validate(JSON.valueToTree(m)).isEmpty());
+        var m = imported(bytes);
+        require(m.provenance.source.equals("local-runner"));
+        return m;
+    }
+
+    static Manifest imported(byte[] bytes) throws IOException {
+        var tree = decode(bytes, com.fasterxml.jackson.databind.JsonNode.class);
+        long begin = Profile.start();
+        var schema = schema();
+        Profile.stop("schemaInit", begin);
+        begin = Profile.start();
+        require(schema.validate(tree).isEmpty());
+        Profile.stop("schemaValidation", begin);
+        // Validate the optional alias, then discard it at the trust boundary.
+        ((com.fasterxml.jackson.databind.node.ObjectNode) tree.get("provenance")).remove("sessionAlias");
+        var m = decode(encode(tree), Manifest.class);
         var x = m.execution;
         require(!Instant.parse(x.endedAt).isBefore(Instant.parse(x.startedAt)));
-        require(x.argv.equals(Policy.COMMAND) && m.provenance.source.equals("local-runner"));
+        require(x.argv.equals(Policy.COMMAND));
         require(m.provenance.collectorVersion.equals(VERSION));
         for (var entry : m.artifacts) Reports.validatePath(entry.path());
         return m;
