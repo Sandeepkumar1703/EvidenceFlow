@@ -3,7 +3,6 @@ package ef;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
-import java.io.InterruptedIOException;
 import java.nio.file.*;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
@@ -43,8 +42,14 @@ class PolicyTest {
                 git.git("rev-parse","--show-toplevel").replace('\\','/'));
     }
 
-    @Test void subprocessTimeoutIsReportedAndTerminated() {
-        assertThrows(InterruptedIOException.class, () -> ProcessRun.execute(root,
-                List.of("powershell.exe", "-NoProfile", "-Command", "Start-Sleep -Seconds 4"), 1));
+    @Test void subprocessTimeoutRetainsBoundedPartialLogsWithoutInventingAnExit() throws Exception {
+        String script = "[Console]::Out.WriteLine('timeout-stdout'); [Console]::Out.Flush(); "
+                + "[Console]::Error.WriteLine('timeout-stderr'); [Console]::Error.Flush(); Start-Sleep -Seconds 4";
+        var run = ProcessRun.execute(root,
+                List.of("powershell.exe", "-NoProfile", "-Command", script), 1);
+        assertTrue(run.timedOut());
+        assertNull(run.exitCode());
+        assertTrue(new String(run.out()).contains("timeout-stdout"));
+        assertTrue(new String(run.err()).contains("timeout-stderr"));
     }
 }

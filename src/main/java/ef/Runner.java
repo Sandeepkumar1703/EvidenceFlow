@@ -27,12 +27,16 @@ final class Runner {
             var cmd = tools.command(work);
             publish(a.dir().resolve("command.json"), encode(cmd));
             var run = ProcessRun.execute(work, cmd, 120);
+            publish(a.dir().resolve("stdout.log"), run.out());
+            publish(a.dir().resolve("stderr.log"), run.err());
+            if (run.timedOut()) {
+                a.finish("", "INCOMPLETE");
+                return;
+            }
             var after = Snapshot.of(source.state(), runner.state());
             var execution = new Execution(Policy.COMMAND, run.startedAt().toString(), run.endedAt().toString(),
                     run.elapsedMs(), run.exitCode(), tools.javaVersion(), tools.mavenVersion());
             publish(a.dir().resolve("process.json"), encode(execution));
-            publish(a.dir().resolve("stdout.log"), run.out());
-            publish(a.dir().resolve("stderr.log"), run.err());
             var reports = Files.createDirectory(a.dir().resolve("reports"));
             var target = work.resolve("target");
             if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) safe(target);

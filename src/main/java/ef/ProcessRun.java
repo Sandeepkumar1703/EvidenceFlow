@@ -6,8 +6,8 @@ import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-record ProcessRun(Instant startedAt, Instant endedAt, long elapsedMs, int exitCode,
-                  byte[] out, byte[] err, boolean truncated) {
+record ProcessRun(Instant startedAt, Instant endedAt, long elapsedMs, Integer exitCode,
+                  byte[] out, byte[] err, boolean truncated, boolean timedOut) {
     private record Capture(byte[] data, boolean truncated) {}
 
     private static Capture drain(InputStream stream) throws IOException {
@@ -33,13 +33,23 @@ record ProcessRun(Instant startedAt, Instant endedAt, long elapsedMs, int exitCo
             started.getOutputStream().close();
             var stdout = pool.submit(() -> drain(started.getInputStream()));
             var stderr = pool.submit(() -> drain(started.getErrorStream()));
-            if (!started.waitFor(seconds, TimeUnit.SECONDS)) throw new InterruptedIOException("Timeout");
+            if (!started.waitFor(seconds, TimeUnit.SECONDS)) {
+                started.descendants().forEach(ProcessHandle::destroyForcibly);
+                started.destroyForcibly();
+                if (!started.waitFor(5, TimeUnit.SECONDS)) throw new InterruptedIOException("Timeout process did not terminate");
+                Instant end = Instant.now();
+                long duration = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - nanos);
+                Capture out = stdout.get(5, TimeUnit.SECONDS);
+                Capture err = stderr.get(5, TimeUnit.SECONDS);
+                return new ProcessRun(start, end, duration, null, out.data, err.data,
+                        out.truncated || err.truncated, true);
+            }
             Instant end = Instant.now();
             long duration = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - nanos);
             Capture out = stdout.get(5, TimeUnit.SECONDS);
             Capture err = stderr.get(5, TimeUnit.SECONDS);
             return new ProcessRun(start, end, duration, started.exitValue(), out.data, err.data,
-                    out.truncated || err.truncated);
+                    out.truncated || err.truncated, false);
         } catch (TimeoutException | ExecutionException e) {
             throw new IOException("Process capture unavailable", e);
         } finally {

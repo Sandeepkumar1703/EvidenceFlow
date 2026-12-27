@@ -17,7 +17,8 @@ record Git(Path root) {
         long started = Profile.start();
         var p = ProcessRun.execute(root, command, 20);
         Profile.stop("git", started);
-        if (p.exitCode() != 0 || p.truncated()) throw new IOException("Git unavailable");
+        if (p.timedOut() || p.exitCode() == null || p.exitCode() != 0 || p.truncated())
+            throw new IOException("Git unavailable");
         return new String(p.out(), StandardCharsets.UTF_8).stripTrailing();
     }
 
