@@ -7,7 +7,7 @@ This ledger records the work of building the project. It cannot certify an appli
 | 01 Understand | [First session](01-understand/2026-12-22-01.md) |
 | 02 Plan | [Understand closeout and planning](02-plan/2026-12-22-02.md) |
 | 03 Build | [Provisioning and foundation](03-build/2026-12-22-03.md) · [Engine and parcel experiment](03-build/2026-12-23-04.md) · [B08/B09 recovery and measured verification](03-build/2026-12-27-05.md) · [Formal closeout](03-build/2026-12-27-06.md) |
-| 04 Test | [Execution and measured gaps](04-test/2026-12-27-01.md) · [N4, security coverage and N6 continuation](04-test/2026-12-27-02.md) |
+| 04 Test | [Execution and measured gaps](04-test/2026-12-27-01.md) · [N4, security coverage and N6 continuation](04-test/2026-12-27-02.md) · [N6 feedback and final verification](04-test/2026-12-27-03.md) |
 | 05 Review | [Reserved](05-review/) |
 | 06 Document | [Reserved](06-document/) |
 | 07 Ship | [Reserved](07-ship/) |

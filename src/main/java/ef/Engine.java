@@ -12,6 +12,8 @@ import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 final class Engine {
     final Decision decision = new Decision();
     final Map<String,Object> output = new LinkedHashMap<>();
+    private Handoff.Export exportedForHuman;
+    private String testedForHuman;
 
     int execute(Path root, String operation, String argument, int limit) {
         output.put("version", 1);
@@ -89,6 +91,7 @@ final class Engine {
                         Results results = output.get("results") instanceof Results r ? r : null;
                         var record = Handoff.create(inputs, state.head(), id, seq, decision, results);
                         Path written = Handoff.write(store.home, argument, record);
+                        rememberExportForHuman(record, (String) output.get("tested"));
                         output.clear();
                         output.put("version", 1);
                         output.put("operation", "export");
@@ -231,11 +234,123 @@ final class Engine {
         var text = new StringJoiner(System.lineSeparator());
         for (var entry : output.entrySet()) {
             var value = entry.getValue();
+            String label = humanLabel(entry.getKey());
+            if (entry.getKey().equals("action")) {
+                Object rawVerdict = output.getOrDefault("verdict", output.get("testVerdict"));
+                if (rawVerdict instanceof Decision.Verdict verdict) value = actionFor(verdict);
+            }
             if (value instanceof List<?> list) {
-                text.add(entry.getKey() + " (" + list.size() + ")");
+                text.add(label + " (" + list.size() + ")");
                 for (var row : list) text.add("  " + JSON.writeValueAsString(row));
-            } else text.add(entry.getKey() + "  " + (value == null ? "-" : value));
+            } else text.add(label + ": " + (value == null ? "-" : value));
+            if ((entry.getKey().equals("verdict") || entry.getKey().equals("testVerdict"))
+                    && value instanceof Decision.Verdict verdict)
+                text.add("Meaning: " + explain(verdict));
+            if (entry.getKey().equals("findings")) explainFindings(text, value);
+            if (entry.getKey().equals("gate") && "ALLOW".equals(value))
+                text.add("This allows the test gate only; it does not approve a release.");
         }
+        if (exportedForHuman != null) renderHumanHandoff(text);
         return text.toString();
+    }
+
+    void rememberExportForHuman(Handoff.Export record, String testedSha) {
+        exportedForHuman = record;
+        testedForHuman = testedSha;
+    }
+
+    private void renderHumanHandoff(StringJoiner text) {
+        var h = exportedForHuman;
+        text.add("Requirement: " + h.requirementId() + " version " + h.requirementVersion());
+        text.add("Suite: " + h.suiteId());
+        text.add("Tested SHA (revision covered by the saved run): "
+                + (testedForHuman == null ? "no matching local run" : testedForHuman));
+        text.add("Run ID: " + (h.runId() == null ? "no matching local run" : h.runId()));
+        text.add("Run sequence: " + (h.sequence() == null ? "-" : h.sequence()));
+        text.add("Policy SHA: " + h.policySha256());
+        explainFindings(text, h.findings());
+        text.add("Manual review: " + h.manualReview().status()
+                + " — the exact requirement, version, candidate SHA, run ID and policy SHA still need human review.");
+        text.add("Release approval: NOT_GRANTED — this test handoff does not approve release.");
+        if (h.testVerdict() == Decision.Verdict.PASS)
+            text.add("Next action: Complete the human review for this exact handoff, then re-check its current status.");
+        else
+            text.add("Next action: " + actionFor(h.testVerdict()));
+    }
+
+    private static String humanLabel(String key) {
+        return switch (key) {
+            case "target" -> "Target SHA (revision being checked)";
+            case "tested" -> "Tested SHA (revision covered by the saved run)";
+            case "candidate" -> "Candidate SHA (revision being handed off)";
+            case "runId" -> "Run ID";
+            case "sequence" -> "Run sequence";
+            case "findings" -> "Blocking reason codes";
+            case "action" -> "Next action";
+            case "gate" -> "Test gate";
+            case "verdict" -> "Verdict";
+            case "testVerdict" -> "Test verdict";
+            case "manualReview" -> "Manual review status";
+            case "releaseApproval" -> "Release approval";
+            default -> key;
+        };
+    }
+
+    private static String explain(Decision.Verdict verdict) {
+        return switch (verdict) {
+            case PASS -> "The declared tests passed for the target revision.";
+            case UNAVAILABLE -> "Verification could not complete because a required local tool or store was unavailable.";
+            case CONFLICTING_EVIDENCE -> "Local evidence records conflict, so the result cannot be trusted.";
+            case INTEGRITY_FAILURE -> "Saved evidence bytes or hashes do not match the recorded evidence.";
+            case INVALID_EVIDENCE -> "The supplied evidence or configuration is malformed or unsupported.";
+            case DIRTY_WORKTREE -> "The source or runner was not clean and stable during verification.";
+            case STALE -> "The saved test result does not cover the current revision or inputs.";
+            case MISSING -> "No local completed test run covers this revision.";
+            case FAILED -> "The test run completed with a failure or runner error.";
+            case INCOMPLETE -> "The declared test run did not complete all required work.";
+        };
+    }
+
+    private static String actionFor(Decision.Verdict verdict) {
+        return switch (verdict) {
+            case PASS -> "Complete the human review for this exact handoff, then re-check its current status.";
+            case UNAVAILABLE -> "Check the local Git, toolchain and evidence-store access, then retry.";
+            case CONFLICTING_EVIDENCE, INVALID_EVIDENCE, INTEGRITY_FAILURE ->
+                    "Preserve the records and inspect the conflicting or invalid evidence before recapturing.";
+            case DIRTY_WORKTREE -> "Restore a clean, stable checkout and run the declared suite again.";
+            case FAILED -> "Inspect the local runner logs, correct the test or runner failure, and rerun the declared suite.";
+            case STALE, MISSING, INCOMPLETE -> "Run the complete declared suite on this revision.";
+        };
+    }
+
+    private static void explainFindings(StringJoiner text, Object value) {
+        if (!(value instanceof Map<?,?> findings)) return;
+        for (var entry : findings.entrySet()) {
+            if (!(entry.getValue() instanceof Iterable<?> reasons)) continue;
+            for (var item : reasons) {
+                if (item instanceof String reason)
+                    text.add("Why blocked: " + reason + " — " + explainReason(reason));
+            }
+        }
+    }
+
+    private static String explainReason(String reason) {
+        if (reason.startsWith("MISSING_REQUIRED ")) return "a required test was not run.";
+        if (reason.startsWith("SKIPPED_REQUIRED ")) return "a required test was skipped.";
+        if (reason.startsWith("UNDECLARED ")) return "a test ran that is not in the declared suite.";
+        return switch (reason) {
+            case "OTHER_REVISION" -> "the saved run tested a different commit from the target.";
+            case "START_WITHOUT_COMPLETION" -> "the run started but has no completion record.";
+            case "NONZERO_EXIT" -> "the test runner exited with a nonzero status.";
+            case "TEST_FAILURE" -> "one or more test assertions failed.";
+            case "TEST_ERROR" -> "one or more tests ended with an error.";
+            case "RUNNER_FAILURE" -> "the runner failed without a trusted test result.";
+            case "NO_LOCAL_ATTEMPT" -> "there is no local run for this requirement and revision.";
+            case "DRIFT_DURING_CAPTURE" -> "the source or runner changed during the observed capture.";
+            case "INPUTS_CHANGED" -> "the declared test or build inputs differ from those in the saved run.";
+            case "UNCLEAN_SOURCE", "CHECKOUT_CHANGED" -> "the source checkout was not clean and stable.";
+            case "TOOLCHAIN" -> "a required local Java or Maven tool was unavailable.";
+            default -> "see this technical reason code with the saved evidence.";
+        };
     }
 }
