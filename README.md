@@ -16,7 +16,7 @@ The CLI provides seven operations: `init`, `run`, `verify`, `gate`, `history`, `
 
 ## Current status
 
-Stages 01–08 (Understand, Plan, Build, Test, Review, Document, local Ship preparation and local Automate) are recorded as completed work stages. Release authorization is withheld: N4 remains unresolved, N6/T19 failed, N7 human review is pending, the source license is undecided, and race/dependency-review limitations remain. See the [Stage 07 closeout](docs/07-ship/README.md) and [Stage 08 automation report](docs/08-automate/README.md); lifecycle completion is not release approval.
+All eight lifecycle stages have local records. Release is withheld. The source license is Apache-2.0. N6/T19 remains unresolved and N7 is pending. Earlier reports describe their own artifacts. Performance results apply only to the measured build.
 
 The supported development baseline recorded for the Windows x64 project environment is Temurin JDK 21.0.13.1+2, Maven 3.10.3, the committed Maven Wrapper, Git and a populated local Maven cache. Follow the [setup guide](docs/06-document/README.md#installation-and-setup). Review a fixture before executing its build: Maven tests run with the user's local permissions and are not sandboxed.
 

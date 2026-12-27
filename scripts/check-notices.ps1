@@ -12,6 +12,8 @@ try {
     foreach($path in 'LICENSE','NOTICE','third-party/runtime.sha256'){
         if((Get-ResourceDigest $bundle "META-INF/$path") -ne (Get-FileHash $path).Hash){throw "Changed $path"}
     }
+    $upstream='META-INF/third-party/json-schema-validator-1.5.9/NOTICE'
+    if((Get-ResourceDigest $bundle $upstream) -ne 'E07548EC1594EE4BF91DA37DB97E6D331AA05948EC9A7BA2257A065A08E84038'){throw 'NetworkNT NOTICE mismatch'}
     $count=0
     $modules=@{}
     foreach($line in Get-Content third-party/runtime.sha256){
@@ -21,6 +23,14 @@ try {
         if((Get-FileHash $file.FullName).Hash -ne $hash){throw 'Unverified runtime dependency'}
         $artifact=$file.Directory.Parent.Name
         if($modules.ContainsKey($artifact)){throw 'Duplicate artifact'}
+        $version=$file.Directory.Name
+        $group=$path.Split('/')[0..($path.Split('/').Count-4)] -join '.'
+        $properties="META-INF/maven/$group/$artifact/pom.properties"
+        $null=Get-ResourceDigest $bundle $properties
+        $reader=[IO.StreamReader]::new($bundle.GetEntry($properties).Open())
+        try {
+            if(($reader.ReadToEnd() -split "\r?\n") -cnotcontains "version=$version"){throw 'Unexpected module version'}
+        } finally { $reader.Dispose() }
         $modules[$artifact]=$true
         $dep=[IO.Compression.ZipFile]::OpenRead($file.FullName)
         try {
@@ -33,6 +43,6 @@ try {
             }
         } finally { $dep.Dispose() }
     }
-    if($modules.Count -ne 9 -or $count -ne 13 -or @($bundle.Entries | Where-Object FullName -Match '^META-INF/third-party/[^/]+/[^/]+$').Count -ne $count){throw 'Unexpected runtime inventory'}
-    "Verified 9 pinned artifacts, $count original attribution files and project notices"
+    if($modules.Count -ne 9 -or $count -ne 13 -or @($bundle.Entries | Where-Object FullName -Match '^META-INF/third-party/[^/]+/[^/]+$').Count -ne ($count+1)){throw 'Unexpected runtime inventory'}
+    "Verified 9 pinned artifacts, $count original JAR texts, NetworkNT release NOTICE and project notices"
 } finally { $bundle.Dispose() }
