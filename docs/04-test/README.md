@@ -1,6 +1,8 @@
 # Stage 04 · Test
 
-**Status:** Stage 04 test execution closed with an unmet N6 acceptance criterion. Stage 05 has not started. Human release review remains pending.
+**Status at Stage 04 closeout:** test execution closed with an unmet N6 acceptance criterion; Stage 05 had not started at that time. Human release review remained pending.
+
+**Historical status note:** this is the Stage 04 closeout snapshot. Stage 05 later remeasured a different, reproducible candidate and found N4 was not consistently met (7/10, 8/10 and 7/10 batches); see the [current Stage 05 review](../05-review/README.md). Stage 04's 10/10 result below remains valid only for its recorded JAR and is not the current N4 disposition.
 
 This report follows [the Stage 02 test plan](../02-plan/testing.md). Tests ran offline on the Windows x64 project environment using the existing Temurin 21.0.13.1+2, Maven 3.10.3 distribution and local dependency cache. Stage 04 added a per-command `safe.directory=<resolved-root>` Git option after an isolated local clone was correctly rejected as owned by another Windows security principal. It trusts only the root passed to that `Git` instance and does not edit global Git configuration.
 
@@ -119,4 +121,4 @@ An independent participant who has not received terminology help and a reliable 
 
 ## Stage 04 disposition
 
-Stage 04 test execution is closed, but the acceptance gate is **not passed**: N6 failed because none of the three fresh scenarios received a complete unaided answer; its time target could not be measured. The human-readable renderer has clearer terms and actions, but no passing N6 result is claimed. N4 passes, the application suite and T03/T11/T12/N5 checks pass. A concurrent reparse-point swap race remains untested and N7's human review remains pending. The Stage 03 closeout and its seven pre-existing commits remain intact. Stage 05 has not started. No release approval, publication, push, deployment, submission or upload occurred.
+Stage 04 test execution closed with N6 failed: none of the three fresh scenarios received a complete unaided answer, and reliable timing was unavailable. The human-readable renderer has clearer terms and actions, but no passing N6 result is claimed. N4 passed on the exact Stage 04 JAR listed above; Stage 05's later candidate measurements supersede that as the current N4 status. A concurrent reparse-point swap race remains untested and N7's human review remains pending. Stage 05 review is now complete and Stage 06 documentation is authorized. No release approval, publication, push, deployment, submission or upload occurred.

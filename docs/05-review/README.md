@@ -1,6 +1,6 @@
 # Stage 05 · Review
 
-**Status:** Engineering review completed with open acceptance findings. Stage 06 has not started. N6 remains failed and N7 human review remains pending. This review is not a release approval.
+**Status at Stage 05 closeout:** engineering review completed with open acceptance findings. Stage 06 had not started at that time. N6 remained failed and N7 human review remained pending. This review is not a release approval.
 
 ## Basis and scope
 
@@ -64,4 +64,4 @@ The earlier Stage 04 10/10 batch and all previous 6/10 and 7/10 batches remain r
 
 ## Disposition
 
-Stage 05 engineering review is complete. N4 is not met by any of the three Stage 05 candidate batches, N6/T19 remains failed, and N7 release review remains pending. The documented transient-mutation and reparse-point races remain limitations. Stage 06 can document this actual state if approved; this report does not establish release readiness. Stop here for owner approval.
+Stage 05 engineering review is complete. N4 is not met by any of the three Stage 05 candidate batches, N6/T19 remains failed, and N7 release review remains pending. The documented transient-mutation and reparse-point races remain limitations. At Stage 05 closeout, Stage 06 awaited owner approval. This report does not establish release readiness.

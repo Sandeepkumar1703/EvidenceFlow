@@ -9,7 +9,7 @@ This ledger records the work of building the project. It cannot certify an appli
 | 03 Build | [Provisioning and foundation](03-build/2026-12-22-03.md) · [Engine and parcel experiment](03-build/2026-12-23-04.md) · [B08/B09 recovery and measured verification](03-build/2026-12-27-05.md) · [Formal closeout](03-build/2026-12-27-06.md) |
 | 04 Test | [Execution and measured gaps](04-test/2026-12-27-01.md) · [N4, security coverage and N6 continuation](04-test/2026-12-27-02.md) · [N6 feedback and final verification](04-test/2026-12-27-03.md) |
 | 05 Review | [Engineering review](05-review/2026-12-27-01.md) |
-| 06 Document | [Reserved](06-document/) |
+| 06 Document | [Developer/reviewer guide and traceability](../docs/06-document/README.md) · [Stage 06 session record](06-document/2026-12-27-01.md) |
 | 07 Ship | [Reserved](07-ship/) |
 | 08 Automate | [Reserved](08-automate/) |
 
