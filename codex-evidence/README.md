@@ -11,7 +11,7 @@ This ledger records the work of building the project. It cannot certify an appli
 | 05 Review | [Engineering review](05-review/2026-12-27-01.md) |
 | 06 Document | [Developer/reviewer guide and traceability](../docs/06-document/README.md) · [Stage 06 session record](06-document/2026-12-27-01.md) |
 | 07 Ship | [Local release preparation and readiness assessment](../docs/07-ship/README.md) · [Stage 07 session record](07-ship/2026-12-27-01.md) |
-| 08 Automate | [Reserved](08-automate/) |
+| 08 Automate | [Stage 08 local automation and validation](../docs/08-automate/README.md) · [Session record](08-automate/2026-12-27-01.md) |
 
 ## Capture protocol
 
