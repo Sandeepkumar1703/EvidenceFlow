@@ -23,3 +23,7 @@ The supported development baseline recorded for the Windows x64 project environm
 ## Project purpose and record
 
 This is a solo local project for the GeeksforGeeks Build with Codex challenge. The product addresses one question: “Which exact revision does this test evidence support?” Architecture, decision, manifest and threat-model details remain in the [approved Stage 02 plan](docs/02-plan/README.md). Historical execution evidence, including failures, remains in the Stage 03–05 reports; the documentation stage does not rewrite it.
+
+## License
+
+Original EvidenceFlow code and documentation are licensed under the [Apache License 2.0](LICENSE). Third-party components retain their own terms. See the [attribution index](NOTICE) and [original dependency texts](third-party/). The Maven wrapper retains its upstream headers. This license does not grant rights in private evidence or participant data.
