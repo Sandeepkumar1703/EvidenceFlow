@@ -61,4 +61,4 @@ java -Xmx256m -jar ef-0.1.0.jar --help
 
 The CLI uses the shell's current directory as repository root. Run `ef init` only in a reviewed, committed fixture with a valid `ef-suite.json`. A missing cache/tool is `UNAVAILABLE`; a stale revision is not evidence for the current commit. Do not force-delete retained worktrees or histories.
 
-See [release notes](release-notes.md), [dependency/license notes](dependencies-and-licenses.md), and [the full test/review reports](../04-test/README.md and ../05-review/README.md).
+See [release notes](release-notes.md), [dependency/license notes](dependencies-and-licenses.md), the [full test report](../04-test/README.md) and the [engineering review](../05-review/README.md).

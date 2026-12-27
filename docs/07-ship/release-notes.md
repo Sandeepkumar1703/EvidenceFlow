@@ -1,8 +1,8 @@
 # EvidenceFlow 0.1.0 — local release notes
 
-**Candidate source:** `c770d91f411d03ac5bffa620a4d3dc42df1d3ca7`  
-**Local artifact:** `target/release-candidate/ef-0.1.0.jar`  
-**SHA-256:** `BD26A3280C95614894CD8E7F65434E7BBA8AF5F5795DF6F323232D739251316B`  
+**Candidate source:** `c770d91f411d03ac5bffa620a4d3dc42df1d3ca7`<br>
+**Local artifact:** `target/release-candidate/ef-0.1.0.jar`<br>
+**SHA-256:** `BD26A3280C95614894CD8E7F65434E7BBA8AF5F5795DF6F323232D739251316B`<br>
 **Size:** 3,546,582 bytes. The checksum is in `target/release-candidate/ef-0.1.0.jar.sha256`.
 
 This local candidate packages the Java 21 CLI for exact-revision Maven/JUnit evidence. It includes seven operations: initialize, run, verify, gate, history, import and export. Test eligibility is separate from manual review and release approval. No runtime service, database or network endpoint is included.

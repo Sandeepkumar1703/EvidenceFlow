@@ -30,8 +30,9 @@
 - [ ] Reviewer records a reasoned decision against this exact candidate. No stale SHA/run/policy approval is reused.
 - [ ] Separate owner authorization to release is present.
 
-Reviewer alias: ____________________  Date/time: ____________________  
-Decision: ____________________  Rationale: ____________________  
+Reviewer alias: ____________________  Date/time: ____________________
+
+Decision: ____________________  Rationale: ____________________
 Signature or approved identity evidence: ____________________
 
 Until a qualified human completes this review and the other blockers are resolved, leave N7 pending and release approval not granted.
