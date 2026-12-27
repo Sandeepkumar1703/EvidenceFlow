@@ -42,6 +42,10 @@ final class Reports {
     }
 
     static Results parse(List<byte[]> files) throws IOException {
+        return parse(files, (publicId, systemId) -> { throw new SAXException("No external resources"); });
+    }
+
+    static Results parse(List<byte[]> files, EntityResolver resolver) throws IOException {
         var outcomes = new TreeMap<String,String>();
         for (byte[] bytes : files) {
             require(bytes.length <= 2 * MIB);
@@ -63,7 +67,7 @@ final class Reports {
             var handler = new Suite(outcomes);
             reader.setContentHandler(handler);
             reader.setErrorHandler(handler);
-            reader.setEntityResolver((publicId, systemId) -> { throw new SAXException("No external resources"); });
+            reader.setEntityResolver(resolver);
             try {
                 reader.parse(new InputSource(new ByteArrayInputStream(bytes)));
             } catch (SAXException | IOException e) {

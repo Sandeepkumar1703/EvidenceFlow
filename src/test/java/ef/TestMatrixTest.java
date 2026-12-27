@@ -55,6 +55,33 @@ class TestMatrixTest {
         }
     }
 
+    @Test void t03StableSnapshotsAcceptBothTreesAndRejectEverySourceOrRunnerDrift() {
+        String target = "a".repeat(40), other = "b".repeat(40);
+        var clean = new Manifest.Snapshot(target, true, target, true);
+        assertTrue(clean.stable(target));
+        assertFalse(new Manifest.Snapshot(other, true, target, true).stable(target));
+        assertFalse(new Manifest.Snapshot(target, false, target, true).stable(target));
+        assertFalse(new Manifest.Snapshot(target, true, other, true).stable(target));
+        assertFalse(new Manifest.Snapshot(target, true, target, false).stable(target));
+        assertFalse(clean.stable(other));
+    }
+
+    @Test void t03X3EngineBlocksRecordedSourceAndRunnerSnapshotDrift() throws Exception {
+        String commit = "a".repeat(40), other = "b".repeat(40);
+        var clean = new Manifest.Snapshot(commit, true, commit, true);
+        var cases = List.of(
+                new Manifest.Snapshot(other, true, commit, true),
+                new Manifest.Snapshot(commit, false, commit, true),
+                new Manifest.Snapshot(commit, true, other, true),
+                new Manifest.Snapshot(commit, true, commit, false));
+        assertEquals(PASS, inspectSnapshot("clean-snapshot", commit, clean, clean));
+        for (int i = 0; i < cases.size(); i++) {
+            var before = i < 2 ? cases.get(i) : clean;
+            var after = i >= 2 ? cases.get(i) : clean;
+            assertEquals(DIRTY_WORKTREE, inspectSnapshot("drift-snapshot-" + i, commit, before, after));
+        }
+    }
+
     @Test void t04PolicyAndBuildFingerprintsTrackIndependentInputs() throws Exception {
         Path repo = Files.createDirectory(root.resolve("inputs"));
         Files.writeString(repo.resolve("pom.xml"), "<project/>\n");
@@ -109,6 +136,9 @@ class TestMatrixTest {
                 Reports.parse(List.of(xml)), List.of(new Reports.Artifact("reports/TEST-Fee.xml", xml.length, sha(xml))),
                 new Manifest.Configuration("1".repeat(64), "2".repeat(64), "3".repeat(64)),
                 new Manifest.Provenance("local-runner", Manifest.VERSION, List.of("synthetic")));
+        var validTree = JSON.readTree(encode(manifest));
+        assertTrue(Manifest.schema().validate(validTree).isEmpty());
+        assertEquals(manifest, Manifest.checked(encode(manifest)));
         String v2 = new String(encode(manifest)).replace("\"schemaVersion\":1", "\"schemaVersion\":2");
         assertThrows(IllegalArgumentException.class, () -> Manifest.checked(v2.getBytes()));
         String invalidTime = new String(encode(manifest)).replace(now, "not-an-instant");
@@ -117,6 +147,46 @@ class TestMatrixTest {
         assertThrows(IllegalArgumentException.class, () -> Manifest.checked(invalidId.getBytes()));
         String invalidSource = new String(encode(manifest)).replace("local-runner", "assistant-claim");
         assertThrows(IllegalArgumentException.class, () -> Manifest.checked(invalidSource.getBytes()));
+        String withAlias = new String(encode(manifest)).replace("\"source\":\"local-runner\"",
+                "\"source\":\"local-runner\",\"sessionAlias\":\"session-1\"");
+        assertEquals(manifest, Manifest.checked(withAlias.getBytes()));
+        String invalidAlias = withAlias.replace("session-1", "not an alias");
+        assertThrows(IllegalArgumentException.class, () -> Manifest.checked(invalidAlias.getBytes()));
+        assertThrows(IllegalArgumentException.class, () -> Manifest.checked("[]".getBytes()));
+        assertThrows(IllegalArgumentException.class,
+                () -> Manifest.checked(new String(encode(manifest)).replace("\"schemaVersion\":1",
+                        "\"schemaVersion\":1,\"unexpected\":true").getBytes()));
+        var invalidTrees = new ArrayList<com.fasterxml.jackson.databind.JsonNode>();
+        var badSequence = (com.fasterxml.jackson.databind.node.ObjectNode) validTree.deepCopy();
+        badSequence.put("sequence", 0); invalidTrees.add(badSequence);
+        var uppercaseId = (com.fasterxml.jackson.databind.node.ObjectNode) validTree.deepCopy();
+        uppercaseId.put("evidenceId", "ABCDEF01-2345-4ABC-8ABC-0123456789AB"); invalidTrees.add(uppercaseId);
+        var badHead = (com.fasterxml.jackson.databind.node.ObjectNode) validTree.deepCopy();
+        badHead.put("commit", "A".repeat(40)); invalidTrees.add(badHead);
+        var badElapsed = validTree.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ObjectNode) badElapsed.get("execution")).put("elapsedMs", 86_400_001L);
+        invalidTrees.add(badElapsed);
+        var badResultId = validTree.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ArrayNode) badResultId.path("results").path("passed")).add("not-a-case");
+        invalidTrees.add(badResultId);
+        var nullResultId = validTree.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ArrayNode) nullResultId.path("results").path("passed")).addNull();
+        invalidTrees.add(nullResultId);
+        var badArtifact = validTree.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ObjectNode) ((com.fasterxml.jackson.databind.node.ArrayNode)
+                badArtifact.get("artifacts")).addObject()).put("path", "../escape.xml").put("bytes", 1)
+                .put("sha256", "4".repeat(64));
+        invalidTrees.add(badArtifact);
+        var nullArtifact = validTree.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ArrayNode) nullArtifact.get("artifacts")).addNull();
+        invalidTrees.add(nullArtifact);
+        var badDigest = validTree.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ObjectNode) badDigest.path("configuration")).put("policySha256", "x");
+        invalidTrees.add(badDigest);
+        for (var invalid : invalidTrees) {
+            assertFalse(Manifest.schema().validate(invalid).isEmpty());
+            assertThrows(IllegalArgumentException.class, () -> Manifest.checked(encode(invalid)));
+        }
     }
 
     @Test void t09T14NewestFailureAndLockContentionSupersedePriorPass() throws Exception {
@@ -150,6 +220,17 @@ class TestMatrixTest {
                 "<!DOCTYPE testsuite [<!ENTITY x SYSTEM 'file:///private-sentinel'>]>" + ok)) {
             assertThrows(IllegalArgumentException.class, () -> Reports.parse(List.of(invalid.getBytes())));
         }
+        int[] resolverCalls = {0};
+        var resolver = (org.xml.sax.EntityResolver) (publicId, systemId) -> {
+            resolverCalls[0]++;
+            throw new org.xml.sax.SAXException("External access denied by test resolver");
+        };
+        assertEquals(List.of("Fee#threshold"), Reports.parse(List.of(ok.getBytes()), resolver).passed());
+        assertEquals(0, resolverCalls[0]);
+        String external = "<!DOCTYPE testsuite [<!ENTITY x SYSTEM 'file:///private-sentinel'>]>" + ok;
+        assertThrows(IllegalArgumentException.class,
+                () -> Reports.parse(List.of(external.getBytes()), resolver));
+        assertEquals(0, resolverCalls[0]);
     }
 
     @Test void t12UnsafeReportNamesAreRejectedBeforeRead() {
@@ -157,6 +238,20 @@ class TestMatrixTest {
                 "\\\\server\\share\\TEST-X.xml", "reports/TEST-X.xml:secret", "reports/TEST-X.xml/")) {
             assertThrows(IllegalArgumentException.class, () -> Reports.validatePath(path));
         }
+    }
+
+    @Test void t12RejectsAWindowsJunctionBeforeReadingItsTarget() throws Exception {
+        Path reports = Files.createDirectory(root.resolve("safe-reports"));
+        Path outside = Files.createDirectory(root.resolve("outside"));
+        Files.writeString(outside.resolve("sentinel.txt"), "do not read");
+        Path junction = reports.resolve("TEST-Link.xml");
+        var create = new ProcessBuilder("cmd.exe", "/c", "mklink", "/J", junction.toString(), outside.toString())
+                .redirectErrorStream(true).start();
+        String output = new String(create.getInputStream().readAllBytes());
+        assertEquals(0, create.waitFor(), output);
+        Exception rejection = assertThrows(Exception.class, () -> Reports.load(reports, false));
+        assertTrue(rejection instanceof IOException || rejection instanceof IllegalArgumentException);
+        assertEquals("do not read", Files.readString(outside.resolve("sentinel.txt")));
     }
 
     @Test void t13ExportIsAllowlistedAndOverwriteIsRefused() throws Exception {
@@ -236,5 +331,31 @@ class TestMatrixTest {
 
     private static void check(Decision.Verdict verdict, Policy policy, Results results, int exit) {
         assertEquals(verdict, decision(policy, results, exit).primary());
+    }
+
+    private Decision.Verdict inspectSnapshot(String name, String commit, Manifest.Snapshot before,
+                                             Manifest.Snapshot after) throws Exception {
+        Path home = root.resolve(name);
+        byte[] xml = xml("Fee", "threshold", "").getBytes();
+        try (var store = new Store(home, "binding-" + name, inputs.buildSha256(), true)) {
+            var attempt = store.begin(inputs, commit);
+            var reports = Files.createDirectory(attempt.dir().resolve("reports"));
+            Path report = reports.resolve("TEST-Fee.xml");
+            Files.write(report, xml);
+            var manifest = new Manifest(1, attempt.start().evidenceId(), attempt.start().repositoryId(),
+                    attempt.start().sequence(), commit, before, after,
+                    new Manifest.Execution(Policy.COMMAND, Instant.now().toString(), Instant.now().toString(),
+                            1, 0, "21", "3"), required, Reports.parse(List.of(xml)),
+                    List.of(new Reports.Artifact("reports/TEST-Fee.xml", xml.length, sha(xml))),
+                    new Manifest.Configuration(inputs.policySha256(), inputs.buildSha256(), "3".repeat(64)),
+                    new Manifest.Provenance("local-runner", Manifest.VERSION, List.of("synthetic test")));
+            byte[] manifestBytes = encode(manifest);
+            publish(attempt.dir().resolve("process.json"), encode(manifest.execution()));
+            publish(attempt.dir().resolve("manifest.json"), manifestBytes);
+            attempt.finish(sha(manifestBytes), "");
+            var engine = new Engine();
+            engine.inspect(attempt, inputs, null);
+            return engine.decision.primary();
+        }
     }
 }

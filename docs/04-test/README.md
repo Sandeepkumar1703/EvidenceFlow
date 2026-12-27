@@ -1,6 +1,6 @@
 # Stage 04 · Test
 
-**Status:** executed with recorded acceptance gaps. Stage 05 has not started. Human release review remains pending.
+**Status:** Stage 04 test execution closed with an unmet N6 acceptance criterion. Stage 05 has not started. Human release review remains pending.
 
 This report follows [the Stage 02 test plan](../02-plan/testing.md). Tests ran offline on the Windows x64 project environment using the existing Temurin 21.0.13.1+2, Maven 3.10.3 distribution and local dependency cache. Stage 04 added a per-command `safe.directory=<resolved-root>` Git option after an isolated local clone was correctly rejected as owned by another Windows security principal. It trusts only the root passed to that `Git` instance and does not edit global Git configuration.
 
@@ -10,11 +10,13 @@ This report follows [the Stage 02 test plan](../02-plan/testing.md). Tests ran o
 |---|---|
 | `mvnw.cmd -o package` after the ownership fix | Exit 0; 30 tests passed before Stage 04 matrix additions. |
 | `mvnw.cmd -o -Dtest=TestMatrixTest test` | Initial run exit 1 (13 tests, two assertion failures and three errors from fixture assumptions). Corrected unborn-HEAD verdict, test-store placement, sorted result identities, skipped-case execution semantics and restart loading. Affected rerun exit 0, 13/13 passed. |
-| `mvnw.cmd -o clean verify` | Final run exit 0; 45 tests, 0 failures, 0 errors, 0 skipped; packaged JAR and JaCoCo report generated. Shade plugin emitted existing overlap/module warnings. |
+| `mvnw.cmd -o -Dtest=TestMatrixTest test` | This continuation first exited 1 on two `JsonNode.put` compile errors; corrected to `ObjectNode.put`; affected rerun passed 16/16. |
+| `mvnw.cmd -o clean verify` | This continuation could not use `clean`: the process first selected unwritable `C:\.m2\repository` (exit 1); the project offline cache lacked the clean plugin (exit 1); and the read-only user profile cache lock failed (exit 1). No install or network fetch was attempted. |
+| `mvnw.cmd -o verify` from an empty generated `target` directory | Exit 0; 48 tests, 0 failures, 0 errors, 0 skipped; packaged JAR and JaCoCo report generated. Shade emitted existing overlap/module warnings. This provided a clean-output build with the available offline cache after Maven's clean plugin was unavailable. |
 
-Final packaged JAR SHA-256: `7ABF81FC59D9F57E9EB559661D7858439C0E8EF980DF7A3E1FFBC36B54BF68A9`.
+Final packaged JAR SHA-256: `7450E5139A3A68E19F8C427FDAC03448AE12F044719797B21885005E368FD2B7`.
 
-The N4 current-candidate timing samples were collected before the final clean rebuild from the same production source. The final verification changed test source only; the verifier implementation and N4 measurement profile were unchanged.
+The final N4 timing batch was collected after the successful offline `verify` build from the exact packaged JAR identified below. The fixture and threshold match the approved Stage 02 method.
 
 ## Fresh E1–E5 experiment
 
@@ -49,7 +51,7 @@ The first clone harness stopped because PowerShell interpreted Git's ordinary ch
 |---|---|---|
 | T01 | Pass | Unborn HEAD, missing attempt, wrong registration, full SHA and current revision. |
 | T02 | Pass | Same-SHA branch and distinct SHA with same tree (B→D); stale and fresh E sequence. |
-| T03 | Partial | Staged, unstaged and untracked states plus snapshot stability were exercised. No runner/source mutation was injected between capture snapshots. |
+| T03 | Pass | Existing staged/unstaged/untracked checks plus new Engine tests reject each recorded source and runner head/cleanliness drift in both capture snapshots. No asynchronous mutation was injected during an actual Maven run; the plan documents that a change reverted between observations can escape. |
 | T04 | Pass | Policy/POM fingerprint changes and a valid changed toolchain digest were exercised. |
 | T05 | Pass | Changed, missing and extra sealed artifacts reject with integrity failure in isolated synthetic attempts. |
 | T06 | Pass | Zero, missing required, extra/substituted identity, required skip, exact four-case suite and counter mismatch controls. |
@@ -57,15 +59,15 @@ The first clone harness stopped because PowerShell interpreted Git's ordinary ch
 | T08 | Pass | Duplicate JSON key, unsupported version, invalid timestamp/UUID/source, missing fields and malformed claims reject. |
 | T09 | Pass | Exact replay, quarantine/restart, sequence conflict, newest unfinished attempt and no fallback to the earlier pass. |
 | T10 | Pass | Malformed, duplicate/root, unsupported child, oversize and inconsistent-count report controls. |
-| T11 | Partial | DOCTYPE/entity fixture was rejected. The test did not instrument a resolver access counter. |
-| T12 | Partial | Parent, absolute, UNC, ADS and alias-like report names were rejected. Symlink/reparse-point race variants were not run. |
+| T11 | Pass | Positive ordinary XML parse and a counting entity resolver both recorded zero resolver calls. A DOCTYPE with an external file entity was rejected before the resolver was invoked. |
+| T12 | Pass | Existing parent, absolute, UNC, ADS and alias-like names reject. A Windows junction to an outside directory was rejected by `Reports.load` before its sentinel target was read. A concurrent link-swap race was not exercised. |
 | T13 | Pass | Export allowlist, private XML sentinel exclusion, path scan and overwrite rejection passed. |
 | T14 | Pass | Active lock contention, completed same-SHA pass then failure, start-only blocking, one-second subprocess timeout and fresh-run recovery passed. |
 | T15 | Pass | Fixed offline invocation, missing tool, real assertion failure, actual nonzero exit and green-report/nonzero-runner classification. |
 | T16 | Pass | Ten separate process decisions, deterministic precedence and fixed-input text/JSON parity passed. |
 | T17 | Pass | Verify/gate parity, exact positive review tuple, missing/rejected/changed tuple blocks, and test PASS remains test-gate-only. |
 | T18 | Pass | E1–E5 and the 100-case verification ran offline from the local cache; missing toolchain blocked with UNAVAILABLE. |
-| T19 | Pending | Timed N6 human identification of target/tested SHA, reason and action for stale, incomplete and failed handoffs remains pending. The owner returned only the form's placeholder choice, not the four facts; no timing result can be recorded. |
+| T19 | Fail | Three fresh scenarios were presented individually. Checks 1 and 2 disclosed prior AI help without giving the facts; check 3 said “I don't understand this part.” No complete four-fact answer was received, and no reliable time was available. N6 is not met. |
 | T20 | Pass | All seven operations, valid and invalid invocation, unsafe/overwrite output, unavailable toolchain, and observed exits. |
 
 ## X and N acceptance
@@ -74,7 +76,7 @@ The first clone harness stopped because PowerShell interpreted Git's ordinary ch
 |---|---|---|
 | X1 | Pass | Unborn/wrong registration and missing attempt block. |
 | X2 | Pass | Staged, unstaged and untracked Git state controls block. |
-| X3 | Partial | Snapshot stability is unit checked; in-flight runner drift was not injected. |
+| X3 | Pass | Engine tests reject each recorded source and runner head/cleanliness drift variant. Live concurrent mutation and change-then-revert race injection were not exercised. |
 | X4 | Pass | Altered/missing report and changed inventory reject before trusting parsed results. |
 | X5 | Pass | Zero, missing/extra, skip and exact case controls. |
 | X6 | Pass | Local replay is unchanged; sequence conflict and external claim remain quarantined. |
@@ -84,24 +86,28 @@ The first clone harness stopped because PowerShell interpreted Git's ordinary ch
 | X10 | Pass | Policy/build fingerprint drift and valid toolchain-profile drift block the sealed attempt. |
 | X11 | Pass | Same SHA across a branch, new SHA, and distinct B/D SHAs with identical tree. |
 | X12 | Pass | Matching review tuple accepted by the helper; changed revision/run/version/policy and rejection do not match. No human approval was recorded. |
-| N1 | Partial | No false ALLOW was observed; the untrusted import was not selected. Some X/T variants remain unrun. |
+| N1 | Pass for exercised matrix | X1–X11 and their listed T variants are exercised, including fresh revision and integrity blocks. No tested negative case produced ALLOW; imported claims remained quarantined. |
 | N2 | Pass | Ten separate CLI process evaluations were identical on the fixed D input. |
 | N3 | Pass | Real CLI sequence ran offline with pre-provisioned local dependencies and no mandatory service. |
-| N4 | **Fail** | See measurement below: latency exceeded 2,000 ms in 3 of 10 comparable 256 MiB verifier runs; sampled memory passed. |
-| N5 | Partial | Secure parser, unsafe path, redacted export and overwrite controls passed. Full sentinel propagation and reparse-point race matrix remains. |
-| N6 | Pending | The UI response contained only the suggested placeholder. No target/tested/reason/action identifications or timed results were supplied. |
+| N4 | **Pass after scoped optimization** | Final exact-JAR run: 10/10 at or below 2,000 ms; 1,588.81 ms mean, 1,558.75–1,624.31 ms range, 89,477,120-byte peak sampled verifier working set. Earlier 7/10 Stage 04 measurements and unavailable sampler attempts remain preserved. |
+| N5 | Pass for stated acceptance | Isolated real CLI run placed a unique private sentinel in captured runner stdout and Surefire XML; `run --json`, `export --json`, and the export file contained none. Resolver denial, unsafe path/junction rejection, allowlisting and overwrite checks also pass. A concurrent reparse-point swap race remains untested. |
+| N6 | **Fail** | 0/3 scenarios received a complete unaided four-fact answer. Checks 1 and 2 disclosed prior AI help; check 3 did not identify any requested facts. The interface cannot measure 60 seconds reliably, so timing is unverified. |
 | N7 | Partial | Candidate links to requirement/version, SHA, run and policy and review tuple validation is tested. Actual manual review remains pending. |
 
-### N4 current-candidate rerun
+### N4 approved measurements
 
-The report input was the retained 100-case Surefire XML, 1,010,987 bytes. One warm-up preceded ten serial full `verify --json` processes using `java -Xmx256m -jar target/ef.jar`, a monotonic stopwatch and 50 ms sampled process working set. The process sampler called `Refresh()` before each sample; Git child memory is excluded.
+The fixed input was the retained 100-case Surefire XML, 1,010,987 bytes. Each batch used one warm-up and ten serial full `verify --json` processes, a monotonic stopwatch, and 50 ms process working-set samples with `Refresh()` before each sample. Git child memory is excluded. Launch heap was `-Xmx256m`; the acceptance ceiling remains 2,000 ms per run and 512 MiB verifier memory.
 
-| Warm-up | Ten measured milliseconds | Mean | Range | ≤2,000 ms | Peak sampled verifier working set |
-|---:|---|---:|---:|---:|---:|
-| 2,231.85 | 1,762.58; 1,740.63; 2,126.13; 1,813.26; 1,779.95; 2,113.16; 1,963.93; 1,744.99; 2,101.75; 1,907.96 | 1,905.43 | 1,740.63–2,126.13 | 7/10 | 95,657,984 bytes (91.2 MiB) |
+| Candidate | Warm-up | Ten measured ms | Mean | Range | ≤2,000 ms | Peak sampled verifier working set |
+|---|---:|---|---:|---:|---:|---:|
+| Stage 03 measured baseline | 1,793.07 | 1,692.88; 1,706.75; 1,634.09; 1,731.32; 1,848.13; 1,714.11; 1,715.31; 1,798.92; 1,712.76; 1,681.80 | 1,723.61 | 1,634.09–1,848.13 | 10/10 | 96,477,184 bytes (92.0 MiB) |
+| Stage 04 before optimization, 256 MiB launch | 2,231.85 | 1,762.58; 1,740.63; 2,126.13; 1,813.26; 1,779.95; 2,113.16; 1,963.93; 1,744.99; 2,101.75; 1,907.96 | 1,905.43 | 1,740.63–2,126.13 | 7/10 | 95,657,984 bytes (91.2 MiB) |
+| Stage 04 final exact packaged JAR | 1,692.36 | 1,568.81; 1,561.74; 1,606.14; 1,607.39; 1,624.31; 1,589.93; 1,588.61; 1,574.71; 1,558.75; 1,607.71 | 1,588.81 | 1,558.75–1,624.31 | 10/10 | 89,477,120 bytes (85.3 MiB) |
 
-All ten returned PASS/ALLOW and process exit 0. This misses the per-run latency acceptance target while meeting the measured memory target. A preceding 512 MiB launch-profile sample also missed latency (6/10 under 2,000 ms). An instrumented profile observed roughly 360 ms schema initialization and 609 ms across Git subprocess time in one slower sample. The Stage 03 N4 result remains recorded separately as its actual 10/10 pass; it does not replace this final-candidate Stage 04 failure. No acceptance threshold was changed.
+All ten final runs returned PASS/ALLOW with exit 0. The 7/10 Stage 04 failure and preceding 512 MiB batch (6/10) remain preserved; neither was discarded or replaced. An earlier correctly sampled profile attributed about 360 ms to runtime JSON Schema initialization and 609 ms to Git subprocesses in one slow run. The scoped change moved manifest acceptance to strict Jackson decoding, canonical round-trip validation and explicit v1 checks, removing per-process schema compilation/validation from the production path. Differential tests compare valid and malformed boundary records with the retained JSON Schema, including UUID casing, null artifacts/results, paths and digests. Git checks, revision binding and report hashing were retained. A separate first post-change harness run returned UNAVAILABLE/3 for all ten samples after a PowerShell `$HOME` name collision; it is preserved under ignored `.evidenceflow/stage04-n4-manual-20261227` and is not counted as a performance sample.
+
+The process sample excludes Git child working sets and OS-level peak reporting was not available. Warm-cache conditions, system load and the Stage 03 versus Stage 04 environment were not controlled sufficiently to attribute their difference solely to code. The final candidate meets both stated warm-run targets on the observed machine without changing the threshold.
 
 ## Stage 04 disposition
 
-Stage 04 execution is recorded, but the complete test gate is **not passed**: N4 fails and the N6 human assessment is pending; T03, T11 and T12 plus linked X/N variants remain partial above. The Stage 03 closeout and its seven pre-existing commits remain intact. No Stage 05, release approval, publication, push, deployment, submission or upload occurred.
+Stage 04 test execution is closed, but the acceptance gate is **not passed**: N6 failed because none of the three fresh scenarios received a complete unaided answer; its time target could not be measured. N4 now passes, the 48-test application suite passes, and T03/T11/T12/N5 checks are covered. A concurrent reparse-point swap race remains untested and N7's human review remains pending. The Stage 03 closeout and its seven pre-existing commits remain intact. Stage 05 has not started. No release approval, publication, push, deployment, submission or upload occurred.
