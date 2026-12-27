@@ -18,6 +18,20 @@ class PolicyTest {
         assertThrows(IllegalArgumentException.class, () -> new Policy("r","1","s",List.of("X#x","X#x"),List.of(),"none"));
     }
 
+    @Test void failedFixtureCheckCannotOpenStore() throws Exception {
+        var git = new Git(root);
+        git.git("init", "-b", "main");
+        Files.writeString(root.resolve(".gitignore"), ".evidenceflow/\n");
+        git.git("add", ".gitignore");
+        git.git("-c","user.name=Codex","-c","user.email=codex@localhost.invalid","commit","-m","fixture");
+        var engine = new Engine();
+        assertEquals(1, engine.execute(root, "verify", null, 20));
+        assertEquals(git.state().head(), engine.output.get("target"));
+        assertEquals("BLOCK", engine.output.get("gate"));
+        assertEquals(Decision.Verdict.INVALID_EVIDENCE, engine.decision.primary());
+        assertFalse(Files.exists(root.resolve(".evidenceflow")));
+    }
+
     @Test void actualGitStatusInTemporaryFixture() throws Exception {
         var dir = Files.createDirectory(root.resolve("test repo"));
         var git = new Git(dir);

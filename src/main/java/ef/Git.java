@@ -55,7 +55,27 @@ record Git(Path root) {
                 new State(facts[3], status.clean() && status.head().equals(facts[3])));
     }
 
-    void checkFixture() throws IOException, InterruptedException {
+    // Both probes are read-only. Join before opening policy files or the store.
+    Observation observeFixture(java.util.function.Consumer<Observation> recordState)
+            throws IOException, InterruptedException {
+        var fixture = new FutureTask<Void>(() -> {
+            checkFixture();
+            return null;
+        });
+        Thread.startVirtualThread(fixture);
+        try {
+            var observed = observe();
+            recordState.accept(observed);
+            fixture.get();
+            return observed;
+        } catch (ExecutionException e) {
+            throw failure(e);
+        } finally {
+            fixture.cancel(true);
+        }
+    }
+
+    private void checkFixture() throws IOException, InterruptedException {
         Set<String> required = new HashSet<>();
         var pair = parallel(() -> git("ls-files", "-v", "--stage", "-z"),
                 () -> git("check-ignore", ".evidenceflow/probe"));
@@ -89,11 +109,15 @@ record Git(Path root) {
         } catch (ExecutionException e) {
             a.cancel(true);
             b.cancel(true);
-            Throwable cause = e.getCause();
-            if (cause instanceof IOException io) throw io;
-            if (cause instanceof InterruptedException interrupted) throw interrupted;
-            if (cause instanceof RuntimeException runtime) throw runtime;
-            throw new IOException("Git observation failed", cause);
+            throw failure(e);
         }
+    }
+
+    private static IOException failure(ExecutionException e) throws InterruptedException {
+        Throwable cause = e.getCause();
+        if (cause instanceof IOException io) return io;
+        if (cause instanceof InterruptedException interrupted) throw interrupted;
+        if (cause instanceof RuntimeException runtime) throw runtime;
+        return new IOException("Git observation failed", cause);
     }
 }

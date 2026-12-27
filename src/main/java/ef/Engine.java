@@ -24,12 +24,12 @@ final class Engine {
             output.put(field, null);
         try {
             var git = new Git(root.toRealPath());
-            var observation = git.observe();
+            var observation = git.observeFixture(initial -> {
+                output.put("target", initial.state().head());
+                if (!initial.state().clean()) decision.add(DIRTY_WORKTREE, "UNCLEAN_SOURCE");
+            });
             var binding = observation.binding();
             var state = observation.state();
-            output.put("target", state.head());
-            if (!state.clean()) decision.add(DIRTY_WORKTREE, "UNCLEAN_SOURCE");
-            git.checkFixture();
             var inputs = Policy.inputs(root);
             output.put("scope", inputs.suite());
             boolean init = operation.equals("init");
