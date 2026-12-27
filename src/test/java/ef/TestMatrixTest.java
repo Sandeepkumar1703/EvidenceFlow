@@ -103,16 +103,23 @@ class TestMatrixTest {
         byte[] xml = xml("Fee", "threshold", "").getBytes();
         String now = Instant.now().toString(), commit = "a".repeat(40);
         var snapshot = new Manifest.Snapshot(commit, true, commit, true);
-        var manifest = new Manifest(1, UUID.randomUUID(), UUID.randomUUID(), 1, commit, snapshot, snapshot,
+        UUID evidence = UUID.randomUUID();
+        var manifest = new Manifest(1, evidence, UUID.randomUUID(), 1, commit, snapshot, snapshot,
                 new Manifest.Execution(Policy.COMMAND, now, now, 0, 0, "21", "3"), required,
                 Reports.parse(List.of(xml)), List.of(new Reports.Artifact("reports/TEST-Fee.xml", xml.length, sha(xml))),
                 new Manifest.Configuration("1".repeat(64), "2".repeat(64), "3".repeat(64)),
                 new Manifest.Provenance("local-runner", Manifest.VERSION, List.of("synthetic")));
         String v2 = new String(encode(manifest)).replace("\"schemaVersion\":1", "\"schemaVersion\":2");
         assertThrows(IllegalArgumentException.class, () -> Manifest.checked(v2.getBytes()));
+        String invalidTime = new String(encode(manifest)).replace(now, "not-an-instant");
+        assertThrows(IllegalArgumentException.class, () -> Manifest.checked(invalidTime.getBytes()));
+        String invalidId = new String(encode(manifest)).replace(evidence.toString(), "not-a-uuid");
+        assertThrows(IllegalArgumentException.class, () -> Manifest.checked(invalidId.getBytes()));
+        String invalidSource = new String(encode(manifest)).replace("local-runner", "assistant-claim");
+        assertThrows(IllegalArgumentException.class, () -> Manifest.checked(invalidSource.getBytes()));
     }
 
-    @Test void t09T14NewestFailureAndUnfinishedStartSupersedePriorPass() throws Exception {
+    @Test void t09T14NewestFailureAndLockContentionSupersedePriorPass() throws Exception {
         Path home = root.resolve("store");
         Store.Attempt first;
         Store.Attempt latest;
@@ -120,6 +127,7 @@ class TestMatrixTest {
             first = store.begin(inputs, "a".repeat(40));
             first.finish("3".repeat(64), "");
             latest = store.begin(inputs, "a".repeat(40));
+            latest.finish("", "FAILED");
             assertThrows(Exception.class, () -> new Store(home, "binding", inputs.buildSha256(), false));
             var selected = store.select(required, "a".repeat(40), new Decision());
             assertEquals(latest.start().evidenceId(), selected.start().evidenceId());
@@ -130,7 +138,7 @@ class TestMatrixTest {
             assertEquals(latest.start().evidenceId(), selected.start().evidenceId());
             var failed = new Engine();
             failed.inspect(selected, inputs, null);
-            assertEquals(INCOMPLETE, failed.decision.primary());
+            assertEquals(FAILED, failed.decision.primary());
             assertNotEquals(first.start().evidenceId(), selected.start().evidenceId());
         }
     }

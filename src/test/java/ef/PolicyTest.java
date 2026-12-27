@@ -3,6 +3,7 @@ package ef;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.nio.file.*;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
@@ -40,5 +41,10 @@ class PolicyTest {
         assertFalse(git.state().clean());
         assertEquals(dir.toRealPath().toString().replace('\\','/'),
                 git.git("rev-parse","--show-toplevel").replace('\\','/'));
+    }
+
+    @Test void subprocessTimeoutIsReportedAndTerminated() {
+        assertThrows(InterruptedIOException.class, () -> ProcessRun.execute(root,
+                List.of("powershell.exe", "-NoProfile", "-Command", "Start-Sleep -Seconds 4"), 1));
     }
 }

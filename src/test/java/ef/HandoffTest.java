@@ -61,6 +61,16 @@ class HandoffTest {
                 "c".repeat(40), export.runId(), "a".repeat(64), "APPROVE", "someone@example.com", null)));
     }
 
+    @Test void privateReportDiagnosticIsNotCopiedIntoExport() throws Exception {
+        String sentinel = "PRIVATE_SENTINEL_STAGE04_7F93";
+        byte[] report = ("<testsuite tests=\"1\" failures=\"0\" errors=\"0\" skipped=\"0\">"
+                + "<system-out>" + sentinel + "</system-out><testcase classname=\"Fee\" name=\"threshold\"/>"
+                + "</testsuite>").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var results = Reports.parse(List.of(report));
+        var export = Handoff.create(inputs, "c".repeat(40), UUID.randomUUID(), 1, passing(), results);
+        assertFalse(IO.JSON.writeValueAsString(export).contains(sentinel));
+    }
+
     private Decision passing() {
         var d = new Decision();
         d.outcomes(policy, new Results(List.of("Fee#threshold"), List.of("Fee#threshold"),

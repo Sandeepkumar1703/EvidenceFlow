@@ -80,6 +80,14 @@ class EvidenceTest {
             var current = new Engine();
             current.inspect(a, inputs, null);
             assertEquals(PASS,current.decision.primary());
+            var changedPolicy = new Policy("r", "2", "suite", List.of("Fee#threshold"), List.of(), "none");
+            var policyDrift = new Engine();
+            policyDrift.inspect(a, new Policy.Inputs(changedPolicy, "4".repeat(64), inputs.buildSha256()), null);
+            assertEquals(STALE, policyDrift.decision.primary());
+            var toolchainDrift = new Engine();
+            toolchainDrift.inspect(a, inputs, new Toolchain(dir.resolve("java"), dir.resolve("maven"),
+                    dir.resolve("launcher"), dir.resolve("repo"), "21", "3", "4".repeat(64)));
+            assertEquals(STALE, toolchainDrift.decision.primary());
             Files.writeString(a.dir().resolve("process.json"),
                     JSON.writeValueAsString(m.execution()).replace("\"exitCode\":0","\"exitCode\":1"));
             var mismatch = new Engine();
@@ -90,6 +98,16 @@ class EvidenceTest {
             var altered = new Engine();
             altered.inspect(a, inputs, null);
             assertEquals(INTEGRITY_FAILURE,altered.decision.primary());
+            Files.writeString(report, XML);
+            Files.writeString(reports.resolve("TEST-Extra.xml"), XML);
+            var extra = new Engine();
+            extra.inspect(a, inputs, null);
+            assertEquals(INTEGRITY_FAILURE, extra.decision.primary());
+            Files.delete(reports.resolve("TEST-Extra.xml"));
+            Files.delete(report);
+            var missing = new Engine();
+            missing.inspect(a, inputs, null);
+            assertEquals(INTEGRITY_FAILURE, missing.decision.primary());
         }
     }
 }

@@ -10,7 +10,9 @@ This report follows [the Stage 02 test plan](../02-plan/testing.md). Tests ran o
 |---|---|
 | `mvnw.cmd -o package` after the ownership fix | Exit 0; 30 tests passed before Stage 04 matrix additions. |
 | `mvnw.cmd -o -Dtest=TestMatrixTest test` | Initial run exit 1 (13 tests, two assertion failures and three errors from fixture assumptions). Corrected unborn-HEAD verdict, test-store placement, sorted result identities, skipped-case execution semantics and restart loading. Affected rerun exit 0, 13/13 passed. |
-| `mvnw.cmd -o clean verify` | Exit 0; 43 tests, 0 failures, 0 errors, 0 skipped; packaged JAR and JaCoCo report generated. Shade plugin emitted existing overlap/module warnings. |
+| `mvnw.cmd -o clean verify` | Final run exit 0; 45 tests, 0 failures, 0 errors, 0 skipped; packaged JAR and JaCoCo report generated. Shade plugin emitted existing overlap/module warnings. |
+
+Final packaged JAR SHA-256: `7ABF81FC59D9F57E9EB559661D7858439C0E8EF980DF7A3E1FFBC36B54BF68A9`.
 
 The N4 current-candidate timing samples were collected before the final clean rebuild from the same production source. The final verification changed test source only; the verifier implementation and N4 measurement profile were unchanged.
 
@@ -48,22 +50,22 @@ The first clone harness stopped because PowerShell interpreted Git's ordinary ch
 | T01 | Pass | Unborn HEAD, missing attempt, wrong registration, full SHA and current revision. |
 | T02 | Pass | Same-SHA branch and distinct SHA with same tree (B→D); stale and fresh E sequence. |
 | T03 | Partial | Staged, unstaged and untracked states plus snapshot stability were exercised. No runner/source mutation was injected between capture snapshots. |
-| T04 | Partial | Independent policy/POM fingerprints and missing toolchain were exercised. A syntactically valid changed toolchain profile was not injected. |
-| T05 | Partial | Changed/missing report, digest mismatch and extra inventory membership controls were exercised. A sealed local attempt was not modified in place; history remains untouched. |
+| T04 | Pass | Policy/POM fingerprint changes and a valid changed toolchain digest were exercised. |
+| T05 | Pass | Changed, missing and extra sealed artifacts reject with integrity failure in isolated synthetic attempts. |
 | T06 | Pass | Zero, missing required, extra/substituted identity, required skip, exact four-case suite and counter mismatch controls. |
 | T07 | Pass | Optional absence, optional policy, required skip and optional failure boundaries. |
-| T08 | Partial | Duplicate JSON key and unsupported version plus malformed claim/identity controls. Full bad timestamp/source/field variants were not each run. |
+| T08 | Pass | Duplicate JSON key, unsupported version, invalid timestamp/UUID/source, missing fields and malformed claims reject. |
 | T09 | Pass | Exact replay, quarantine/restart, sequence conflict, newest unfinished attempt and no fallback to the earlier pass. |
 | T10 | Pass | Malformed, duplicate/root, unsupported child, oversize and inconsistent-count report controls. |
 | T11 | Partial | DOCTYPE/entity fixture was rejected. The test did not instrument a resolver access counter. |
 | T12 | Partial | Parent, absolute, UNC, ADS and alias-like report names were rejected. Symlink/reparse-point race variants were not run. |
-| T13 | Partial | Export allowlist, path scan and overwrite rejection passed. A private sentinel was not injected through both runner logs and diagnostics. |
-| T14 | Partial | Active lock contention, start-only blocking and fresh-run recovery passed. Timeout/process-tree termination and a same-SHA completed success-then-failure were not exercised. |
+| T13 | Pass | Export allowlist, private XML sentinel exclusion, path scan and overwrite rejection passed. |
+| T14 | Pass | Active lock contention, completed same-SHA pass then failure, start-only blocking, one-second subprocess timeout and fresh-run recovery passed. |
 | T15 | Pass | Fixed offline invocation, missing tool, real assertion failure, actual nonzero exit and green-report/nonzero-runner classification. |
-| T16 | Partial | Ten separate process decisions and deterministic evaluator precedence passed. Text/JSON parity for every precedence combination was not run. |
+| T16 | Pass | Ten separate process decisions, deterministic precedence and fixed-input text/JSON parity passed. |
 | T17 | Pass | Verify/gate parity, exact positive review tuple, missing/rejected/changed tuple blocks, and test PASS remains test-gate-only. |
 | T18 | Pass | E1–E5 and the 100-case verification ran offline from the local cache; missing toolchain blocked with UNAVAILABLE. |
-| T19 | Pending | Timed N6 human identification of target/tested SHA, reason and action for stale, incomplete and failed handoffs has been requested from the owner. |
+| T19 | Pending | Timed N6 human identification of target/tested SHA, reason and action for stale, incomplete and failed handoffs remains pending. The owner returned only the form's placeholder choice, not the four facts; no timing result can be recorded. |
 | T20 | Pass | All seven operations, valid and invalid invocation, unsafe/overwrite output, unavailable toolchain, and observed exits. |
 
 ## X and N acceptance
@@ -77,9 +79,9 @@ The first clone harness stopped because PowerShell interpreted Git's ordinary ch
 | X5 | Pass | Zero, missing/extra, skip and exact case controls. |
 | X6 | Pass | Local replay is unchanged; sequence conflict and external claim remain quarantined. |
 | X7 | Pass | Stale prior evidence blocks; imported unbound claims cannot establish execution authority. |
-| X8 | Partial | Newer unfinished attempt blocks and a later fresh run recovers. Same-SHA pass followed by a completed failing capture was not run. |
+| X8 | Pass | A newer same-SHA failure and a separate unfinished attempt both supersede older evidence; a later fresh run recovers. |
 | X9 | Pass | Malformed/count mismatch reports reject; C is a genuine assertion failure with exit 1. |
-| X10 | Partial | Policy/build fingerprint drift is unit checked; no valid altered policy was committed and captured on the same SHA. |
+| X10 | Pass | Policy/build fingerprint drift and valid toolchain-profile drift block the sealed attempt. |
 | X11 | Pass | Same SHA across a branch, new SHA, and distinct B/D SHAs with identical tree. |
 | X12 | Pass | Matching review tuple accepted by the helper; changed revision/run/version/policy and rejection do not match. No human approval was recorded. |
 | N1 | Partial | No false ALLOW was observed; the untrusted import was not selected. Some X/T variants remain unrun. |
@@ -87,7 +89,7 @@ The first clone harness stopped because PowerShell interpreted Git's ordinary ch
 | N3 | Pass | Real CLI sequence ran offline with pre-provisioned local dependencies and no mandatory service. |
 | N4 | **Fail** | See measurement below: latency exceeded 2,000 ms in 3 of 10 comparable 256 MiB verifier runs; sampled memory passed. |
 | N5 | Partial | Secure parser, unsafe path, redacted export and overwrite controls passed. Full sentinel propagation and reparse-point race matrix remains. |
-| N6 | Pending | Human timed handoff review requested; no Codex self-score substituted. |
+| N6 | Pending | The UI response contained only the suggested placeholder. No target/tested/reason/action identifications or timed results were supplied. |
 | N7 | Partial | Candidate links to requirement/version, SHA, run and policy and review tuple validation is tested. Actual manual review remains pending. |
 
 ### N4 current-candidate rerun
@@ -102,4 +104,4 @@ All ten returned PASS/ALLOW and process exit 0. This misses the per-run latency 
 
 ## Stage 04 disposition
 
-Stage 04 execution is recorded, but the complete test gate is **not passed**: N4 fails and the N6 human assessment is pending; several individual T/X variants are marked partial above. The Stage 03 closeout and its seven-commit history remain intact. No Stage 05, release approval, publication, push, deployment, submission or upload occurred.
+Stage 04 execution is recorded, but the complete test gate is **not passed**: N4 fails and the N6 human assessment is pending; T03, T11 and T12 plus linked X/N variants remain partial above. The Stage 03 closeout and its seven pre-existing commits remain intact. No Stage 05, release approval, publication, push, deployment, submission or upload occurred.
