@@ -16,7 +16,7 @@ final class Profile {
         if (!ENABLED) return;
         var report = new TreeMap<>(micros);
         report.put("entryUptime", uptime * 1000);
-        try { System.err.println(IO.JSON.writeValueAsString(report)); }
+        try { System.err.println(RecordJson.render(report)); }
         catch (Exception ignored) { /* Diagnostics must not affect eligibility. */ }
     }
 }

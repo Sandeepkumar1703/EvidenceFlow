@@ -35,11 +35,11 @@ public final class Main {
             err.println(USAGE);
             return 2;
         }
-        // Initialize the mapper while Git starts. JVM class initialization
-        // blocks the first IO user until the same strict mapper is ready.
+        // Initialize the streaming factory while Git starts. JVM class initialization
+        // blocks the first IO user until the same strict parser is ready.
         Thread.ofPlatform().daemon().name("ef-json").start(() -> {
             long startup = Profile.start();
-            IO.JSON.getFactory();
+            IO.factory();
             Profile.stop("cli", startup);
         });
         var engine = new Engine();

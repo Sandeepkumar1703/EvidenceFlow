@@ -230,7 +230,11 @@ final class Engine {
     }
 
     String render(boolean json) throws IOException {
-        if (json) return JSON.writeValueAsString(output);
+        if (json) {
+            if ("verify".equals(output.get("operation")) || "gate".equals(output.get("operation")))
+                return RecordJson.render(output);
+            return Mapper.JSON.writeValueAsString(output);
+        }
         var text = new StringJoiner(System.lineSeparator());
         for (var entry : output.entrySet()) {
             var value = entry.getValue();
@@ -241,7 +245,7 @@ final class Engine {
             }
             if (value instanceof List<?> list) {
                 text.add(label + " (" + list.size() + ")");
-                for (var row : list) text.add("  " + JSON.writeValueAsString(row));
+                for (var row : list) text.add("  " + Mapper.JSON.writeValueAsString(row));
             } else text.add(label + ": " + (value == null ? "-" : value));
             if ((entry.getKey().equals("verdict") || entry.getKey().equals("testVerdict"))
                     && value instanceof Decision.Verdict verdict)

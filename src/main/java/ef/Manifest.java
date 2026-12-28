@@ -32,14 +32,17 @@ record Manifest(int schemaVersion, UUID evidenceId, UUID repositoryId, int seque
         var factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V7);
         try (var schema = Manifest.class.getResourceAsStream("/manifest.schema.json")) {
             if (schema == null) throw new IOException("Missing schema");
-            var tree = JSON.readTree(schema);
+            var tree = Mapper.JSON.readTree(schema);
             definition = factory.getSchema(tree);
             return definition;
         }
     }
 
     static Manifest checked(byte[] bytes) throws IOException {
-        var m = imported(bytes);
+        // Ordered local manifests contain no optional alias. The round trip checks
+        // canonical UUID text, and validateV1 checks UUID version and variant.
+        var ordered = RecordJson.ordered(bytes, Manifest.class);
+        var m = ordered.isPresent() ? validated(ordered.get()) : imported(bytes);
         require(m.provenance.source.equals("local-runner"));
         return m;
     }
@@ -52,7 +55,10 @@ record Manifest(int schemaVersion, UUID evidenceId, UUID repositoryId, int seque
         var alias = tree.path("provenance").get("sessionAlias");
         if (alias != null) require(alias.isTextual() && alias.textValue().matches("[A-Za-z0-9][A-Za-z0-9_.-]{0,79}"));
         ((com.fasterxml.jackson.databind.node.ObjectNode) tree.get("provenance")).remove("sessionAlias");
-        var m = decode(encode(tree), Manifest.class);
+        return validated(decode(encode(tree), Manifest.class));
+    }
+
+    private static Manifest validated(Manifest m) {
         m.validateV1();
         var x = m.execution;
         require(!Instant.parse(x.endedAt).isBefore(Instant.parse(x.startedAt)));

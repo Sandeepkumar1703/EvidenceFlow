@@ -15,27 +15,42 @@ import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 
 final class IO {
     static final int MIB = 1024 * 1024;
-    static final ObjectMapper JSON = JsonMapper.builder(JsonFactory.builder()
+    private static final JsonFactory FACTORY = JsonFactory.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .streamReadConstraints(StreamReadConstraints.builder()
-                .maxNestingDepth(16).maxNumberLength(32).maxStringLength(MIB).build()).build())
-        .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-        .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
-        .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
-                DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES,
-                DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES,
-                DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES).build();
+                .maxNestingDepth(16).maxNumberLength(32).maxStringLength(MIB).build()).build();
+
+    static JsonFactory factory() { return FACTORY; }
+
+    static final class Mapper {
+        static final ObjectMapper JSON = JsonMapper.builder(FACTORY.copy())
+            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
+            .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
+                    DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES,
+                    DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES,
+                    DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES).build();
+    }
 
     static void require(boolean ok) {
         if (!ok) throw new IllegalArgumentException("Invalid evidence or configuration");
     }
 
     static <T> T decode(byte[] bytes, Class<T> type) {
+        if (type == Policy.Declaration.class || type == Store.Registration.class
+                || type == Store.Start.class || type == Store.End.class || type == Manifest.Execution.class) {
+            var ordered = RecordJson.ordered(bytes, type);
+            if (ordered.isPresent()) return ordered.get();
+        }
+        return mapped(bytes, type);
+    }
+
+    static <T> T mapped(byte[] bytes, Class<T> type) {
         try {
             require(bytes.length <= MIB);
             String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
-            T value = JSON.readValue(text, type);
-            require(value != null && JSON.readTree(encode(value)).equals(JSON.readTree(text)));
+            T value = Mapper.JSON.readValue(text, type);
+            require(value != null && Mapper.JSON.readTree(encode(value)).equals(Mapper.JSON.readTree(text)));
             return value;
         } catch (IOException e) {
             throw new IllegalArgumentException("Invalid JSON", e);
@@ -43,7 +58,7 @@ final class IO {
     }
 
     static byte[] encode(Object value) throws IOException {
-        return JSON.writeValueAsBytes(value);
+        return Mapper.JSON.writeValueAsBytes(value);
     }
 
     static String sha(byte[] bytes) {

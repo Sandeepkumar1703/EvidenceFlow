@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.*;
 import static ef.Decision.Verdict.*;
 import static ef.IO.*;
+import static ef.IO.Mapper.JSON;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
 

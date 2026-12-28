@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.*;
 import static ef.Decision.Verdict.*;
 import static ef.IO.*;
+import static ef.IO.Mapper.JSON;
 import static org.junit.jupiter.api.Assertions.*;
 
 // Targeted Stage 04 controls. These synthetic records are not product evidence.
@@ -138,6 +139,7 @@ class TestMatrixTest {
                 new Manifest.Provenance("local-runner", Manifest.VERSION, List.of("synthetic")));
         var validTree = JSON.readTree(encode(manifest));
         assertTrue(Manifest.schema().validate(validTree).isEmpty());
+        assertEquals(manifest, RecordJson.ordered(encode(manifest), Manifest.class).orElseThrow());
         assertEquals(manifest, Manifest.checked(encode(manifest)));
         String v2 = new String(encode(manifest)).replace("\"schemaVersion\":1", "\"schemaVersion\":2");
         assertThrows(IllegalArgumentException.class, () -> Manifest.checked(v2.getBytes()));

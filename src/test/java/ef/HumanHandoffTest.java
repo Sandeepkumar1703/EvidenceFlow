@@ -45,7 +45,7 @@ class HumanHandoffTest {
         UUID run = UUID.randomUUID();
         String candidate = "c".repeat(40), tested = "c".repeat(40);
         var record = Handoff.create(inputs, candidate, run, 7, decision, results);
-        String recordBefore = IO.JSON.writeValueAsString(record);
+        String recordBefore = IO.Mapper.JSON.writeValueAsString(record);
         var engine = new Engine();
         engine.output.put("operation", "export");
         engine.output.put("candidate", candidate);
@@ -58,8 +58,8 @@ class HumanHandoffTest {
 
         String json = engine.render(true);
         String human = engine.render(false);
-        assertEquals(IO.JSON.writeValueAsString(engine.output), json);
-        assertEquals(recordBefore, IO.JSON.writeValueAsString(record));
+        assertEquals(IO.Mapper.JSON.writeValueAsString(engine.output), json);
+        assertEquals(recordBefore, IO.Mapper.JSON.writeValueAsString(record));
         assertTrue(human.contains("Candidate SHA (revision being handed off): " + candidate));
         assertTrue(human.contains("Tested SHA (revision covered by the saved run): " + tested));
         assertTrue(human.contains("Requirement: REQ-1 version 2"));

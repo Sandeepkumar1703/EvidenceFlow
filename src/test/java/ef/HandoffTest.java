@@ -68,7 +68,7 @@ class HandoffTest {
                 + "</testsuite>").getBytes(java.nio.charset.StandardCharsets.UTF_8);
         var results = Reports.parse(List.of(report));
         var export = Handoff.create(inputs, "c".repeat(40), UUID.randomUUID(), 1, passing(), results);
-        assertFalse(IO.JSON.writeValueAsString(export).contains(sentinel));
+        assertFalse(IO.Mapper.JSON.writeValueAsString(export).contains(sentinel));
     }
 
     private Decision passing() {
