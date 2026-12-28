@@ -5,21 +5,21 @@
 ## Candidate identity
 
 - [ ] Candidate version: `0.1.0`
-- [ ] Source revision: `8d48dc66ec01b54408246e704f6e20ce22509602`
-- [ ] Candidate artifact SHA-256: `8B37C0C2F4E3BF2117D5D51F067480D7967D0FA20B2B3AB9D5A5D5E61D33350A`
+- [ ] Source revision: `c6fcc6a5530d473a3768a435e87210714a256954`
+- [ ] Candidate artifact SHA-256: `3BAB460E4E1F0BDFC85C5BDC9B1E5406811CEDD057A52A5F364CBECDFECA5D01`
 - [ ] Candidate file and `.sha256` sidecar match; reviewer recomputed the hash.
 - [ ] Requirement ID/version, suite ID, run ID and policy SHA for the review are recorded from the exact candidate. **Current EvidenceFlow release-review tuple is not established by this checklist.**
 
 ## Engineering review
 
 - [ ] Clean-worktree build and reproducibility evidence reviewed.
-- [ ] 51 application test results, isolated fixture run, test identities and exit codes reviewed.
+- [ ] 55 application test results, isolated fixture run, test identities and exit codes reviewed.
 - [ ] Revision binding, manifest/report hash integrity and local event evidence reviewed.
 - [ ] Import conflict/quarantine and idempotent replay behavior reviewed.
 - [ ] Export allowlist and privacy checks reviewed; no private reports or paths included.
 - [ ] Dependency versions, embedded notices and license uncertainties reviewed.
 - [ ] Security boundaries, untrusted-build risk, false-ALLOW matrix and known races reviewed.
-- [ ] N4 full batch reviewed; 4/10 means N4 is still an acceptance blocker.
+- [ ] N4 full batch reviewed; 10/10 on the current JAR. Review sampling limitations.
 - [ ] N6/T19 original failure reviewed; a valid independent assessment is still required.
 - [ ] Power-loss and process-tree limitations reviewed; no untested scenario is represented as passed.
 

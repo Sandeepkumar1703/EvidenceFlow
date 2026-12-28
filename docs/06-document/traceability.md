@@ -1,6 +1,6 @@
 # Stage 06 documentation traceability
 
-**Current candidate 8d48dc6 · release withheld.** Warm N4 failed at 4/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-28-02.md) and [current matrix](../08-automate/README.md).
+**Current candidate c6fcc6a · release withheld.** Warm N4 passed 10/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-28-03.md) and [current matrix](../08-automate/README.md).
 
 ## Historical documentation coverage
 

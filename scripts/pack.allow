@@ -1,5 +1,5 @@
 3218528622156834ddc360e8c1b2526dd09a6c31  AGENTS.md
-75daffdfe10a32b245bc0581de41c1efbea59e88  README.md
+1f25288de5013cf0a877f2e7a625b844b34ee920  README.md
 04079918ebcca033a6c07511326c09a18f199151  codex-evidence/01-understand/2026-12-22-01.md
 99c38d930420e429acadafc44b66685ad36c47f6  codex-evidence/02-plan/2026-12-22-02.md
 10749adba7f540ade2492d39461e794985942988  codex-evidence/03-build/2026-12-22-03.md
@@ -13,7 +13,7 @@ a5d997e25f9e319f0744c42316db4f1dc0b9a05a  codex-evidence/07-ship/2026-12-27-01.m
 96300dcc2be36f61a3a176b390321d3644882a97  codex-evidence/08-automate/2026-12-27-02.md
 e04804e8eba38b0828f04c67f73681eaf7d89659  codex-evidence/08-automate/2026-12-27-04.md
 3f2d721d3747e983e90029be78194b3b25c1247a  codex-evidence/08-automate/2026-12-27-05.md
-a29d634f8e9ebebc7bc9078f132ffce9d94c2fbb  codex-evidence/README.md
+a4cf9f3bdbad420efef4b7c31913aa8802b5dc31  codex-evidence/README.md
 5230caa69eca492e3991452eaf0848dd8aa2576d  docs/01-understand/acceptance.md
 9a30ef97a4e443b469ae31c639c89d1d41a1d49f  docs/01-understand/brief.md
 cc8156e2b941bc4e0ae9e56f193c1b861b934f42  docs/02-plan/architecture.md
@@ -22,8 +22,9 @@ f57625ca78b504b4610db5c6b00810b2ac8e2074  docs/02-plan/testing.md
 f1f12dab1ac5e9339035a22b817b6633b3a3f3d7  docs/03-build/experiment.md
 582fe73667d4ed7a9821736485622c4a3c283965  docs/03-build/traceability.md
 66c994f058c888fae3523b37828736fbd1f1db27  docs/05-review/traceability.md
-dceaccc45d3e81fb4943cc6df0627fe5b5e8cfbd  docs/06-document/traceability.md
-c267afe25d248b7d25d379bebc4592c49b10c32a  docs/07-ship/README.md
-dfecbf76a943ef39a9a8c8dcd3b7d7a18b888a6e  docs/07-ship/submission-readiness.md
-efab5e6a0c79006dbe2cae3a76b123bff7447570  docs/08-automate/README.md
+c497d315f04c7c41f7572c068c6a2eb2c27dc5f2  docs/06-document/traceability.md
+7685323095e5942678df99415cb5e1d0ca852195  docs/07-ship/README.md
+51e087e8462653137e20ccb7eef3d4107aea18df  docs/07-ship/submission-readiness.md
+337075827d198226dc97dbedf2dbb327c30112c7  docs/08-automate/README.md
 85fe05f86fd189f9c8549d4b9171c68d095f9bdd  codex-evidence/08-automate/2026-12-28-02.md
+0027368c08871dc0f980a1de9f3b18c8f4d14d90  codex-evidence/08-automate/2026-12-28-03.md

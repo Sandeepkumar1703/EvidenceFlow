@@ -1,5 +1,7 @@
 # Development evidence
 
+[Local N4 remediation and compatibility checks](08-automate/2026-12-28-03.md) · 55 tests and 10/10 warm runs. Private remote remains at d55361f.
+
 [Dependency and privacy review](08-automate/2026-12-28-01.md) and [current release candidate](08-automate/2026-12-28-02.md). Private review only.
 
 [Bounded remediation](08-automate/2026-12-27-07.md) records the 51-test builds, plugin fixes, single benchmark and fresh assessment preparation.
