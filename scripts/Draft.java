@@ -13,6 +13,11 @@ import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 // Run from a trusted checkout with Java 21. Read evidence only from committed blobs.
 class Draft {
     static final int MAX = 10_000_000;
+    // Individual assessment notes stay local even if someone pins a historical report.
+    static final Pattern ASSESSMENT = Pattern.compile(
+        "(?im)^\\h*\\|\\h*(?:card\\h*\\|[^\\r\\n]*?(?:earlier s|owner-confirmed|elapsed|seconds)|"
+        + "[abc]\\h*\\|\\h*(?:correct|incorrect|partial)\\h*\\|)|"
+        + "^\\h*(?:exact spoken response|pointing observations|elapsed time \\(exact displayed seconds\\))\\h*:");
     static final Pattern SECRET = Pattern.compile(
         "(?i)(?:[a-z]:[\\\\/](?:users|documents and settings)[\\\\/]|/(?:home|Users)/[^/\\s]+/|"
         + "-----BEGIN [^\\r\\n]*PRIVATE KEY|(?:password|passwd|api[-_]?key|secret|token|authorization)[\"']?\\s*[:=]\\s*[\"']?[^\\s\"']|"
@@ -39,7 +44,7 @@ class Draft {
     }
     static void screen(byte[] bytes) throws IOException {
         String value = text(bytes);
-        require(value.indexOf(0)<0 && !SECRET.matcher(value).find());
+        require(value.indexOf(0)<0 && !SECRET.matcher(value).find() && !ASSESSMENT.matcher(value).find());
     }
     static void allowed(String path) throws IOException {
         require(path.matches("(?:README\\.md|AGENTS\\.md|(?:docs|codex-evidence)/(?:0[1-8]-[a-z-]+/)?[A-Za-z0-9_-]+\\.md)"));
@@ -129,6 +134,10 @@ class Draft {
         for(String s:List.of("password=test","api_key: 'test'","-----BEGIN PRIVATE KEY-----",
                 "token=x","a@example.org","C:\\Users\\fixture","/home/person/file"))
             rejects(()->screen(s.getBytes(UTF_8)));
+        for(String s:List.of("| Card | Target | Earlier s |", "| B | Correct | Partial |",
+                "Exact spoken response: test", "Pointing observations: test"))
+            rejects(()->screen(s.getBytes(UTF_8)));
+        screen("N6/T19 unresolved. Aggregate score 11/12.".getBytes(UTF_8));
         rejects(()->screen(new byte[]{(byte)255}));
         for(String p:List.of("../a","docs/../x.md","docs/01-plan/private.md","docs/evaluator.md",
                 "docs/key.md","docs/CON.md","target/secret.txt",".evidenceflow/wp3/evaluator/key.txt","C:/x.md"))

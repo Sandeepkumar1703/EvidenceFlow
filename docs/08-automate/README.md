@@ -1,8 +1,8 @@
 # Stage 08 · Automate
 
-## Current acceptance matrix at 6328153
+## Current acceptance matrix at 8d48dc6
 
-See the [validation record](../../codex-evidence/08-automate/2026-12-27-07.md). The [approved criteria](../01-understand/acceptance.md) remain unchanged. Local records cover all eight requested stages. Official competition eligibility and acceptance remain unverified.
+See the [validation record](../../codex-evidence/08-automate/2026-12-28-02.md). The [approved criteria](../01-understand/acceptance.md) remain unchanged. Local records cover all eight requested stages. Official competition eligibility and acceptance remain unverified.
 
 | Stage | Verified scope | Status |
 |---|---|---|
@@ -19,13 +19,13 @@ See the [validation record](../../codex-evidence/08-automate/2026-12-27-07.md). 
 |---|---|
 | E1–E5, X1–X12, N1–N3, N5 | [Prior review](../05-review/traceability.md) retained for exercised cases. Rechecked exact revisions, receipt hashes, failure, stale gating, replay and redaction. No fresh exhaustive variant or network-isolation claim. |
 | T01–T17 and T20 | Prior tested paths retained. T03/T12 partial for reverted changes and concurrent swaps. Process kill does not establish power-loss recovery. |
-| N4 / T18 | Warm latency passed 10/10 on 6328153. Earlier 7/10 retained. Observed memory passed with sampling limits. |
+| N4 / T18 | Warm latency failed at 4/10 on 8d48dc6. Earlier 10/10 and 7/10 retained. Observed memory passed with sampling limits. |
 | N6 / T19 | Unresolved, 11/12. Fresh cards prepared only. Retain both reported timing sets and earlier assisted failure. |
 | N7 | Pending human review. No release approval. |
 
 ### Current automation
 
-Use the commands below. Task all runs verify, links and packaging. Task pack runs separately against committed scripts/pack.allow blob IDs. Review each proposed document before changing its pin. A new draft goes to target/final-draft/EvidenceFlow-DRAFT.zip with a SHA-256 sidecar. Choose a fresh target child with -PackDirectory for a repeat. The hard cap is 10,000,000 bytes including ZIP overhead. Repository links refer to the recorded commit. No automated check authorizes distribution.
+Use the commands below. Task all runs verify, links and packaging. Task pack runs separately against committed scripts/pack.allow blob IDs. Review each proposed document before changing its pin. The default destination is target/final-draft/EvidenceFlow-DRAFT.zip with a SHA-256 sidecar. Choose a fresh target child with -PackDirectory for a repeat. The hard cap is 10,000,000 bytes including ZIP overhead. Repository links refer to the recorded commit. No automated check authorizes distribution.
 
 ## Original Stage 08 record
 

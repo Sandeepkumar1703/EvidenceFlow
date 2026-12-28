@@ -1,12 +1,15 @@
 # Competition submission preparation checklist
 
-**Current candidate 6328153 · release withheld.** Warm N4 passed 10/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-27-07.md) and [current matrix](../08-automate/README.md).
+**Current candidate 8d48dc6 · release withheld.** Warm N4 failed at 4/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-28-02.md) and [current matrix](../08-automate/README.md).
+
+The owner-supplied form requires a public repository with history, source, AGENTS.md and tests, one Evidence Pack file up to 10 MB, and a live or runnable release link. Confirm the original workshop date and one-month window. No publication is authorized. [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
 
 ## Current submission checks
 
 - [x] All eight local stages have dated records. Source, Git history, AGENTS.md, developer guide, tests, runnable JAR and checksum are present.
 - [x] Project licensing selected and packaged attribution checks exercised.
-- [x] Warm N4 passed and both targeted plugin dependency fixes verified.
+- [x] Targeted plugin dependency fixes verified.
+- [ ] Resolve N4 for the exact new candidate.
 - [ ] Complete a fresh unaided timed N6 assessment and review licensing, broader dependency coverage and residual risks.
 - [ ] Inspect the exact draft inventory, privacy, digest and size before owner acceptance. Rebuild if the approved record changes.
 - [ ] Confirm invitation, eligibility, required format, deadline, public repository and post rules. The [public page](https://www.geeksforgeeks.org/build-with-codex) mentions a live repo and public post. It does not establish all eight detailed criteria or the upload format. The local 10,000,000-byte cap applies.

@@ -1,5 +1,7 @@
 # Development evidence
 
+[Dependency and privacy review](08-automate/2026-12-28-01.md) and [current release candidate](08-automate/2026-12-28-02.md). Private review only.
+
 [Bounded remediation](08-automate/2026-12-27-07.md) records the 51-test builds, plugin fixes, single benchmark and fresh assessment preparation.
 
 [Stage 08 remediation and resumed validation](08-automate/2026-12-27-06.md) covers the upgraded runtime, two clean builds, N4, N6 and the draft controls.
