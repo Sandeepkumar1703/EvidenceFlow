@@ -86,6 +86,11 @@
             <artifactId>commons-lang3</artifactId>
             <version>3.18.0</version>
           </dependency>
+          <dependency>
+            <groupId>org.codehaus.plexus</groupId>
+            <artifactId>plexus-utils</artifactId>
+            <version>3.6.1</version>
+          </dependency>
         </dependencies>
       </plugin>
       <plugin>
@@ -96,6 +101,11 @@
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
             <version>2.20.0</version>
+          </dependency>
+          <dependency>
+            <groupId>org.codehaus.plexus</groupId>
+            <artifactId>plexus-utils</artifactId>
+            <version>4.0.3</version>
           </dependency>
         </dependencies>
       </plugin>
@@ -116,6 +126,16 @@
             <artifactId>commons-lang3</artifactId>
             <version>3.18.0</version>
           </dependency>
+          <dependency>
+            <groupId>org.codehaus.plexus</groupId>
+            <artifactId>plexus-utils</artifactId>
+            <version>4.0.3</version>
+          </dependency>
+          <dependency>
+            <groupId>org.iq80.snappy</groupId>
+            <artifactId>snappy</artifactId>
+            <version>0.5</version>
+          </dependency>
         </dependencies>
         <configuration>
           <forceCreation>true</forceCreation>
@@ -130,6 +150,11 @@
             <artifactId>commons-lang3</artifactId>
             <version>3.18.0</version>
           </dependency>
+          <dependency>
+            <groupId>org.codehaus.plexus</groupId>
+            <artifactId>plexus-utils</artifactId>
+            <version>3.6.1</version>
+          </dependency>
         </dependencies>
         <executions><execution>
           <phase>package</phase>
@@ -138,6 +163,10 @@
             <createDependencyReducedPom>false</createDependencyReducedPom>
             <!-- Preserve dependency originals under unique paths in the main JAR. -->
             <filters>
+              <filter>
+                <artifact>com.ethlo.time:itu</artifact>
+                <excludes><exclude>THIRD-PARTY.txt</exclude></excludes>
+              </filter>
               <filter>
                 <artifact>*:*</artifact>
                 <excludes>
@@ -171,6 +200,11 @@
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
             <version>2.20.0</version>
+          </dependency>
+          <dependency>
+            <groupId>org.codehaus.plexus</groupId>
+            <artifactId>plexus-utils</artifactId>
+            <version>3.6.1</version>
           </dependency>
         </dependencies>
         <executions>
