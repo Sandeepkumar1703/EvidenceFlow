@@ -23,6 +23,7 @@ final class Runner {
                 return;
             }
             require(Files.notExists(work.resolve("target"), LinkOption.NOFOLLOW_LINKS));
+            Git.checkWrapper(work, Files.exists(source.root().resolve(".mvn"), LinkOption.NOFOLLOW_LINKS));
             require(Policy.inputs(work).equals(inputs));
             var cmd = tools.command(work);
             publish(a.dir().resolve("command.json"), encode(cmd));

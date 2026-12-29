@@ -3,21 +3,38 @@ package ef;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
+import java.util.regex.Pattern;
 
 import static ef.IO.*;
 
 record Policy(String requirementId, String requirementVersion, String suiteId,
               List<String> required, List<String> optional, String optionalPolicy) {
     static final String ID = "[A-Za-z0-9][A-Za-z0-9_.-]{0,79}";
-    static final String CASE = "[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*#[A-Za-z_$][A-Za-z0-9_$]*";
+    // Surefire's indexed String invocations are distinct from ordinary methods.
+    private static final String NAME = "[A-Za-z_$][A-Za-z0-9_$]*";
+    private static final Pattern CASE = Pattern.compile(
+            "(" + NAME + "(?:\\." + NAME + ")*#" + NAME + ")(?:\\(String\\)\\[([1-9][0-9]{0,3}|10000)\\])?");
+
+    static void validateCase(String id, Map<String,Boolean> kinds) {
+        require(id.length() <= 256);
+        var match = CASE.matcher(id);
+        require(match.matches());
+        boolean indexed = match.group(2) != null;
+        Boolean previous = kinds.putIfAbsent(match.group(1), indexed);
+        require(previous == null || previous == indexed);
+    }
 
     Policy {
         for (String id : List.of(requirementId, requirementVersion, suiteId)) require(id.matches(ID));
         require(!required.isEmpty() && required.size() + optional.size() <= 10000);
         var seen = new HashSet<String>();
+        var kinds = new HashMap<String,Boolean>();
         for (var group : List.of(required, optional)) {
             require(group.equals(group.stream().sorted().toList()));
-            for (String id : group) require(id.length() <= 256 && id.matches(CASE) && seen.add(id));
+            for (String id : group) {
+                validateCase(id, kinds);
+                require(seen.add(id));
+            }
         }
         require(optionalPolicy.equals("allow-absent-or-skipped")
                 || optionalPolicy.equals("none") && optional.isEmpty());

@@ -80,20 +80,45 @@ record Git(Path root) {
         var pair = parallel(() -> git("ls-files", "-v", "--stage", "-z"),
                 () -> git("check-ignore", ".evidenceflow/probe"));
         String tracked = pair.first();
+        boolean wrapper = false;
         for (String entry : tracked.split("\0")) {
             int tab = entry.indexOf('\t');
             IO.require(tab > 0);
             String metadata = entry.substring(0, tab);
             String path = entry.substring(tab + 1);
             IO.require(metadata.matches("H 100(644|755) [0-9a-f]+ 0"));
+            if (path.equals(".mvn/wrapper/maven-wrapper.properties")) {
+                wrapper = true;
+                continue;
+            }
             IO.require(!path.equals("target") && !path.startsWith("target/")
                     && !path.equals(".mvn") && !path.startsWith(".mvn/")
                     && !path.equals(".evidenceflow") && !path.startsWith(".evidenceflow/"));
             if (Set.of("pom.xml", "ef-suite.json", ".gitignore").contains(path)) required.add(path);
         }
         IO.require(required.size() == 3);
-        IO.require(Files.notExists(root.resolve(".mvn"), LinkOption.NOFOLLOW_LINKS));
+        checkWrapper(root, wrapper);
         IO.require(!pair.second().isBlank());
+    }
+
+    // Permit only this inert, pinned wrapper metadata. Never execute the wrapper.
+    static void checkWrapper(Path root, boolean tracked) throws IOException {
+        Path mvn = root.resolve(".mvn");
+        if (!tracked) {
+            IO.require(Files.notExists(mvn, LinkOption.NOFOLLOW_LINKS));
+            return;
+        }
+        Path dir = mvn;
+        for (String name : List.of("wrapper", "maven-wrapper.properties")) {
+            try (var files = Files.list(IO.safe(dir))) {
+                IO.require(files.limit(2).map(p -> p.getFileName().toString()).toList().equals(List.of(name)));
+            }
+            dir = dir.resolve(name);
+        }
+        byte[] data = IO.read(dir, 8192);
+        String text = new String(data, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        IO.require(IO.sha(text.getBytes(StandardCharsets.UTF_8)).equals(
+                "7f0261dfecc34314025a2b31aee7c3312da70936bba432f34bc4bd7ac0b10654"));
     }
 
     private record Pair<A,B>(A first, B second) {}

@@ -47,6 +47,7 @@ final class Reports {
 
     static Results parse(List<byte[]> files, EntityResolver resolver) throws IOException {
         var outcomes = new TreeMap<String,String>();
+        var kinds = new HashMap<String,Boolean>();
         for (byte[] bytes : files) {
             require(bytes.length <= 2 * MIB);
             XMLReader reader;
@@ -64,7 +65,7 @@ final class Reports {
             } catch (Exception e) {
                 throw new IOException("Secure XML controls unavailable", e);
             }
-            var handler = new Suite(outcomes);
+            var handler = new Suite(outcomes, kinds);
             reader.setContentHandler(handler);
             reader.setErrorHandler(handler);
             reader.setEntityResolver(resolver);
@@ -88,7 +89,11 @@ final class Reports {
         private int elements;
         private int tests, failures, errors, skipped;
         private String id, outcome;
-        Suite(Map<String,String> outcomes) { this.outcomes = outcomes; }
+        private final Map<String,Boolean> kinds;
+        Suite(Map<String,String> outcomes, Map<String,Boolean> kinds) {
+            this.outcomes = outcomes;
+            this.kinds = kinds;
+        }
 
         private int count(Attributes a, String key) {
             String n = a.getValue(key);
@@ -108,8 +113,13 @@ final class Reports {
             } else if (parent.equals("testsuite") && tag.equals("testcase")) {
                 String cls = a.getValue("classname"), method = a.getValue("name");
                 require(cls != null && method != null);
-                id = cls + "#" + method.replaceFirst("\\(\\)$","");
-                require(id.length() <= 256 && id.matches(Policy.CASE));
+                // Only a plain zero-argument method may use the legacy () alias.
+                if (method.endsWith("()")) {
+                    method = method.substring(0, method.length() - 2);
+                    require(method.indexOf('(') < 0);
+                }
+                id = cls + "#" + method;
+                Policy.validateCase(id, kinds);
                 outcome = "pass";
             } else if (parent.equals("testcase") && Set.of("failure","error","skipped").contains(tag)) {
                 require(outcome.equals("pass"));
