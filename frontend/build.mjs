@@ -1,6 +1,8 @@
 ﻿import {copyFileSync, readdirSync, readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 for(const f of ['index.html','style.css','mark.svg'])writeFileSync('dist/'+f,readFileSync(f,'utf8').replace(/\r\n/g,'\n'))
+// TypeScript preserves source line endings inside multiline template literals.
+writeFileSync('dist/app.js',readFileSync('dist/app.js','utf8').replace(/\r\n/g,'\n'))
 const files=readdirSync('dist').sort()
 if(files.join()!= 'app.js,index.html,mark.svg,style.css')throw Error('Unexpected dist contents')
 let manifest=''
