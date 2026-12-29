@@ -7,6 +7,12 @@ test evidence genuinely supports the exact Git revision being reviewed.
 
 Built for the GeeksforGeeks Build with Codex challenge.
 
+## Application review at 24d2d84
+
+[Validation dossier](docs/07-ship/candidate-validation.md) · [Independent assessment](docs/07-ship/candidate-review.md) · [Owner checklist](docs/07-ship/owner-checklist.md)
+
+The application revision is fixed for this review. Later evidence-only commits identify the packaging revision separately. Release approval remains NOT_GRANTED. Older checkpoints below retain the status and candidate identities observed at the time.
+
 ## The problem
 
 A passing test report does not necessarily prove that the current

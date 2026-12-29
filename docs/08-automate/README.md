@@ -1,5 +1,10 @@
 # Stage 08 · Automate
 
+## Application review at 24d2d84
+
+[Validation dossier](../07-ship/candidate-validation.md) · [Independent assessment](../07-ship/candidate-review.md) · [Owner checklist](../07-ship/owner-checklist.md)
+
+The application revision is fixed for this review. Later evidence-only commits identify the packaging revision separately. Release approval remains NOT_GRANTED. Older checkpoints below retain the status and candidate identities observed at the time.
 
 ## Latest integration checkpoint - 29 December 2026
 

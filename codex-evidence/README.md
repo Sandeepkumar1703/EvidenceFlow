@@ -1,5 +1,11 @@
 # Development evidence
 
+## Application review at 24d2d84
+
+[Validation dossier](../docs/07-ship/candidate-validation.md) · [Independent assessment](../docs/07-ship/candidate-review.md) · [Owner checklist](../docs/07-ship/owner-checklist.md)
+
+The application revision is fixed for this review. Later evidence-only commits identify the packaging revision separately. Release approval remains NOT_GRANTED. Older checkpoints below retain the status and candidate identities observed at the time.
+
 ## Integration checkpoint - 29 December 2026
 
 The latest local integration and verification are recorded in

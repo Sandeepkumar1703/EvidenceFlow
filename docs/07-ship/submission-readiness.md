@@ -1,5 +1,10 @@
 # Competition submission preparation checklist
 
+## Application review at 24d2d84
+
+[Validation dossier](candidate-validation.md) · [Independent assessment](candidate-review.md) · [Owner checklist](owner-checklist.md)
+
+The application revision is fixed for this review. Later evidence-only commits identify the packaging revision separately. Release approval remains NOT_GRANTED. Older checkpoints below retain the status and candidate identities observed at the time.
 
 ## Latest integration checkpoint - 29 December 2026
 
