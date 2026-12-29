@@ -1,0 +1,17 @@
+{
+  "devDependencies": {
+    "axe-core": "^4.11.0",
+    "playwright-core": "^1.56.1",
+    "typescript": "^5.9.3"
+  },
+  "name": "evidenceflow-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "cd frontend && tsc && node build.mjs",
+    "check": "cd frontend && tsc --noEmit",
+    "test": "cd frontend && node test.mjs",
+    "preview": "cd frontend && node preview.mjs",
+    "start": "npm run preview"
+  }
+}

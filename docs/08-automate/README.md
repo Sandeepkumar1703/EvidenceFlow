@@ -1,5 +1,30 @@
 # Stage 08 · Automate
 
+
+## Latest integration checkpoint - 29 December 2026
+
+The following checkpoint supplements the historical records
+below and does not replace their original observations.
+
+- Backend source revision: c09c049cebc5372b6940a60f617d59d25a4bdf56.
+- Backend application tests: 55 passed.
+- Browser action checks: 24 of 24 passed.
+- HTTP security probes: 20 of 20 passed.
+- Final original recovery checks: 9 of 9 passed.
+- Two earlier intermittent recovery failures remain documented.
+- Local CI configuration prepared; hosted execution unverified.
+- Final integration revision has not yet been committed.
+- Historical N4 result requires final candidate applicability review.
+- N6/T19 unresolved at the previous aggregate score of 11/12.
+- N7 human review pending.
+- Manual accessibility and historical privacy review pending.
+- Release approval NOT_GRANTED.
+
+See the [latest integration evidence](../../codex-evidence/08-automate/2026-12-29-01.md).
+
+No publication, deployment or competition submission is authorized.
+
+
 ## Current acceptance matrix at c6fcc6a
 
 See the [validation record](../../codex-evidence/08-automate/2026-12-28-03.md). The [approved criteria](../01-understand/acceptance.md) remain unchanged. Local records cover all eight requested stages. Official competition eligibility and acceptance remain unverified.

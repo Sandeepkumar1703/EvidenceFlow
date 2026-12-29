@@ -1,0 +1,37 @@
+﻿[hidden]{display:none!important}
+h1{font-size:clamp(32px,4vw,48px);margin:12px 0}
+#workspace{padding:38px 0}
+#workspace>p{margin-bottom:18px}
+#connection.ready{color:var(--mint)}
+#connection:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
+.message{min-height:48px;padding:10px 15px;border-left:3px solid var(--mint);background:#102323;border-radius:5px;color:#ccefea;overflow-wrap:anywhere}
+.message.busy:before{content:"";width:14px;height:14px;flex:none;border:2px solid var(--mint);border-right-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.message.error{border-color:#ff858c;color:#ffbbc0;background:#281920}
+.tools{flex-wrap:wrap;margin:18px 0}
+.tools button:not(.primary),#retryLive{border-color:#34404a;background:#141b23}
+.tools button:not(.primary):hover{border-color:var(--mint)}
+button:disabled{cursor:wait;opacity:.55}
+.tools button{padding:12px 16px;font:600 15px "Segoe UI",sans-serif}
+.picker h2{font-size:20px;padding:0 10px}
+.picker p{font-size:14px;margin:8px 10px 13px}
+#scenarios{display:grid;gap:3px}
+#scenarios button{font:600 15px "Segoe UI",sans-serif;min-height:43px;padding:9px 10px}
+#scenarios button:before{content:"";background:var(--tone);width:7px;height:7px;flex:none;border-radius:2px}
+.commits{grid-template-columns:repeat(2,minmax(0,1fr))}
+.commit{padding:12px}
+code{font-size:14px}
+.body dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.body p{overflow-wrap:anywhere}
+#proof{display:block;margin:0 16px;border:none}
+#proof div+div{margin-top:12px}
+summary{overflow-wrap:anywhere}
+#more{padding:0 18px}
+#runs p,#pair pre{overflow-wrap:anywhere}
+#pair pre{margin:15px 0}
+#historyList summary{font:600 15px/1.6 var(--mono)}
+#historyList p{font:14px/1.7 var(--mono);white-space:pre-line}
+#advanced p{margin:0 18px}
+.notice{font-size:14px}
+@media(max-width:820px){#scenarios{grid-template-columns:1fr 1fr}.message{flex-wrap:wrap}nav a{font-size:13px}header .row{gap:11px}}
+@media(max-width:560px){.commits,.body dl{grid-template-columns:minmax(0,1fr)}#workspace{padding-top:25px}.tools{gap:6px}.tools button,#scenarios button{padding:10px;font-size:14px}.eyebrow{font-size:11px}#connection{font-size:12px;letter-spacing:0}.status strong{overflow-wrap:anywhere}header .brand{font-size:18px;gap:5px}nav{flex-wrap:wrap}#more{padding:0 10px}}

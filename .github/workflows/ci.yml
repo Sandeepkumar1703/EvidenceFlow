@@ -1,0 +1,131 @@
+name: EvidenceFlow CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Java backend verification
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Initialize pinned Maven toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $env:MAVEN_USER_HOME = Join-Path $env:RUNNER_TEMP 'evidenceflow-maven'
+
+          New-Item -ItemType Directory -Force `
+            -Path "$env:MAVEN_USER_HOME/repository" | Out-Null
+
+          .\mvnw.cmd --version
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+          $cores = @(
+            Get-ChildItem `
+              "$env:MAVEN_USER_HOME/wrapper/dists" `
+              -Recurse -File `
+              -Filter 'maven-core-3.10.3.jar'
+          )
+
+          if ($cores.Count -ne 1) {
+            throw 'Expected exactly one pinned Maven distribution.'
+          }
+
+          $mavenRoot = $cores[0].Directory.Parent.FullName
+
+          if (!(Test-Path "$mavenRoot/bin/m2.conf")) {
+            throw 'Missing Maven configuration.'
+          }
+
+          $launchers = @(
+            Get-ChildItem "$mavenRoot/boot" `
+              -File -Filter 'plexus-classworlds-*.jar'
+          )
+
+          if ($launchers.Count -ne 1) {
+            throw 'Invalid Maven launcher configuration.'
+          }
+
+          "EF_MAVEN_HOME=$mavenRoot" |
+            Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+          "MAVEN_USER_HOME=$env:MAVEN_USER_HOME" |
+            Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+          Write-Host 'Pinned Maven toolchain verified.'
+
+      - name: Verify backend
+        shell: pwsh
+        run: |
+          .\mvnw.cmd --batch-mode --no-transfer-progress "-Dmaven.repo.local=$env:MAVEN_USER_HOME/repository" verify
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+  frontend:
+    name: TypeScript frontend verification
+    runs-on: windows-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Restore dependencies
+        run: npm.cmd ci --ignore-scripts --no-audit --no-fund
+
+      - name: TypeScript verification
+        run: npm.cmd run check
+
+      - name: Live application type check
+        run: npx.cmd --no-install tsc -p live --noEmit
+
+      - name: Production build
+        run: npm.cmd run build
+
+      - name: Validate generated assets
+        shell: pwsh
+        run: |
+          $required = @(
+            'app.js',
+            'index.html',
+            'style.css',
+            'mark.svg'
+          )
+
+          foreach ($file in $required) {
+            if (!(Test-Path "frontend/dist/$file")) {
+              throw "Missing production asset: $file"
+            }
+          }
+
+          Write-Host "Production assets verified."

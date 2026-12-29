@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EvidenceFlow · Revision verification</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body><a class="skip" href="#demo">Skip to demo</a>
+<header id="home"><div class="wrap row"><a class="brand" href="#home"><img src="mark.svg" alt="" width="32" height="32">EvidenceFlow</a>
+<nav aria-label="Main"><a href="#demo">Verification</a><a href="#history">History</a><a href="#workflow">Workflow</a><a href="#validation">Validation</a></nav>
+<a href="#docs" class="btn small"><i data-icon="book"></i>CLI docs</a></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="intro"><div class="eyebrow"><span class="dot"></span> LOCAL-FIRST TEST EVIDENCE</div>
+<h1>Know exactly which<br>commit <em>your tests verified.</em></h1>
+<p>A passing test belongs to one Git revision. EvidenceFlow checks the commit, suite and run integrity before opening the test gate.</p>
+<div class="row"><a class="btn primary" href="#demo">Try interactive demo <i data-icon="arrow"></i></a><a class="link" href="#workflow">How it works <i data-icon="down"></i></a></div></div>
+<svg class="art" viewBox="0 0 540 330" aria-hidden="true" fill="none">
+<defs>
+<pattern id="grid" width="44" height="25.4" patternUnits="userSpaceOnUse"><path d="M0 0L44 25.4M0 25.4L44 0" stroke="#76c6be" opacity=".14" stroke-width=".8"/></pattern>
+<radialGradient id="fade"><stop offset=".45" stop-color="white"/><stop offset="1"/></radialGradient>
+<mask id="mask"><ellipse cx="275" cy="166" rx="270" ry="165" fill="url(#fade)"/></mask>
+<linearGradient id="face" x2=".7" y2="1"><stop stop-color="#246657"/><stop offset="1" stop-color="#0b2425"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#42e3af"/><stop offset=".49" stop-color="#176656"/><stop offset=".51" stop-color="#0d443c"/><stop offset="1" stop-color="#238570"/></linearGradient>
+<g id="slab" stroke="#42e3b6" stroke-linejoin="round"><path d="M-102 0v13q0 5 7 9l86 49q9 5 18 0l86-49q7-4 7-9V0" fill="url(#edge)"/><path d="M-96-8l87-50q9-5 18 0L96-8q13 8 0 16L9 58q-9 5-18 0L-96 8q-13-8 0-16Z" fill="url(#face)"/></g>
+<g id="node"><ellipse rx="13" ry="8" fill="#123737" stroke="#54d7b7" stroke-width="2"/><ellipse rx="6" ry="3.6" fill="#62ffcd"/></g>
+</defs>
+<g mask="url(#mask)"><path fill="url(#grid)" d="M0 0h540v330H0z"/>
+<g stroke="#4cdbb8" stroke-width="2"><path d="M0 232L132 156Q145 148 160 156L336 258Q350 266 364 258L540 156M0 70L220 197M297 170L540 30"/><path stroke-dasharray="5 5" d="M35 332L215 228Q230 220 244 228L437 340M170 0L450 162Q468 172 488 161L540 131"/></g></g>
+<use href="#node" x="98" y="176"/><use href="#node" x="115" y="136"/><use href="#node" x="396" y="239"/><use href="#node" x="438" y="89"/>
+<g transform="translate(277 180)"><use href="#slab" opacity=".5" y="18"/><use href="#slab" y="-10"/><use href="#slab" y="-39" class="glow"/><path d="M-36-39l27 16 48-30" stroke="#87ffdc" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" class="glow"/></g>
+<g stroke="#385355" fill="#101e23"><path d="M115 128V99M396 247v20"/><rect x="61" y="68" width="108" height="31" rx="7"/><rect x="342" y="267" width="108" height="31" rx="7"/></g>
+<g fill="#a4e7d5" font-family="Consolas,monospace" font-size="14" text-anchor="middle"><text x="115" y="89">⑂ 7c6e434</text><text x="396" y="288">⑂ 09cabb0</text></g></svg>
+</div></div>
+<div class="wrap">
+<section id="demo"><div class="row title"><h2>Verification dashboard</h2><span class="tag"><i data-icon="cube"></i>Replay &amp; simulation</span></div>
+<p>Choose a scenario to inspect the decision. This browser demo never runs Java, Git or Maven.</p>
+<div class="board"><div class="picker panel"><h3>Scenarios</h3><div id="choices" role="group" aria-label="Verification scenarios"></div></div>
+<div class="panel result" aria-live="polite" aria-atomic="true" id="result"></div></div></section>
+<section id="history"><h2>Evidence history</h2><p>Parcel fixture · Stage 04 observations in capture order. Revision IDs are abbreviated for display.</p>
+<div class="panel" id="timeline"></div>
+<p>Simulated retry · A newer incomplete attempt on the same revision supersedes an earlier pass. The original stays in history. <a href="#demo" id="retry">Inspect retry →</a></p></section>
+<section id="workflow"><h2>How it works</h2><p>The local CLI follows the evidence from a clean checkout to a separate human decision.</p><ol id="steps"></ol></section>
+<section id="validation"><h2>Engineering &amp; validation</h2><p id="source">Historical results · v0.1.0 · Verified backend c09c049 · Final candidate verification pending.</p>
+<div class="metrics panel"><div><strong>55/55</strong>Application tests passed (c09c049)</div><div><strong>10/10</strong>Warm N4 checks passed (c6fcc6a)</div><div><strong>7</strong>CLI operations</div><div><strong>SHA-256</strong>Artifact verification</div></div>
+<p id="builds">Benchmark results apply only to the measured artifact.</p>
+<p class="notice">Release withheld · N6/T19 explainability remains unresolved at 11/12. N7 human review is pending.</p></section>
+<section id="docs"><h2>CLI documentation</h2><p>For developers with a reviewed local source copy. No public release is linked.</p>
+<details open><summary>Installation &amp; quick start</summary><p>Use Windows x64, Git, JDK 21 and Maven 3.10.3 with the pinned wrapper and a populated dependency cache. In the full CLI source checkout, run <code>scripts\use-toolchain.cmd</code> in Command Prompt with the documented portable tools, or set <code>EF_MAVEN_HOME</code> to the Maven installation and <code>MAVEN_USER_HOME</code> to its populated cache directory. In that shell, build the executable JAR offline.</p><pre>.\mvnw.cmd -o -B verify</pre>
+<p>Make scripts\ef.cmd available on PATH. In a separate trusted, clean Git project, commit pom.xml, the JUnit 5 tests and a valid ef-suite.json with the required case IDs. Ignore .evidenceflow/ before committing. Registration does not create the declaration.</p>
+<pre>ef init --json
+ef run --json
+ef verify --json
+ef gate --json
+ef history --limit 5 --json</pre></details>
+<details><summary>Seven operations &amp; evidence handling</summary><p>init registers the project. run captures a new attempt. verify and gate evaluate existing evidence without running tests. history lists attempts newest first. import checks a bundle and quarantines unbound claims. export writes a restricted review summary to a new destination.</p><pre>ef --help
+ef export review.json --json</pre><p>Read the structured verdict and findings. An exit code alone cannot prove that the required suite passed.</p></details>
+<details><summary>Security model &amp; known limits</summary><p>Only run reviewed projects. Maven code runs with your permissions. An isolated worktree is no sandbox. Digests detect changed bytes but cannot authenticate a malicious local author. This demo provides no independent security certification.</p><p>One local single-module project and ordinary JUnit cases are supported. Required cases must pass exactly once with zero skips. Only explicitly optional cases may be skipped or absent. Any failure blocks. A passing gate covers only the declared tests and grants no release approval.</p></details></section>
+<footer class="row"><span>EvidenceFlow · CLI v0.1.0</span><a href="#home">Back to top ↑</a></footer></div></main></body></html>

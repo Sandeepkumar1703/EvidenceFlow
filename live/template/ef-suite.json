@@ -1,0 +1,22 @@
+{
+  "suite": {
+    "requirementId": "FEE-1",
+    "requirementVersion": "1",
+    "suiteId": "parcel-fee",
+    "required": [
+      "parcel.FeeTest#above",
+      "parcel.FeeTest#below",
+      "parcel.FeeTest#boundary",
+      "parcel.FeeTest#negative"
+    ],
+    "optional": [],
+    "optionalPolicy": "none"
+  },
+  "command": [
+    "mvn",
+    "-o",
+    "-B",
+    "-DfailIfNoTests=true",
+    "test"
+  ]
+}

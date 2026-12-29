@@ -1,5 +1,17 @@
 # Development evidence
 
+## Integration checkpoint - 29 December 2026
+
+The latest local integration and verification are recorded in
+[the integration evidence entry](08-automate/2026-12-29-01.md).
+
+This work was performed manually by the owner with ChatGPT
+assistance, separately from earlier Codex execution.
+
+The historical records below retain their original candidate
+identities, observations and limitations.
+
+
 [Local N4 remediation and compatibility checks](08-automate/2026-12-28-03.md) · 55 tests and 10/10 warm runs. Private remote remains at d55361f.
 
 [Dependency and privacy review](08-automate/2026-12-28-01.md) and [current release candidate](08-automate/2026-12-28-02.md). Private review only.
