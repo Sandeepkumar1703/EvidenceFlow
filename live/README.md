@@ -25,20 +25,20 @@ has not yet been established.
 Source revision:
 
 ```text
-c09c049cebc5372b6940a60f617d59d25a4bdf56
+74f1382928088885dd1cc328d451c8d18a1487c5
 ```
 
 Artifact: ef.jar
 
-Size: 3,626,236 bytes
+Size: 3,628,011 bytes
 
 SHA-256:
 
 ```text
-3bab460e4e1f0bdfc85c5bdc9b1e5406811cedd057a52a5f364cbecdfeca5d01
+b27540bff8aa8be40510a3e4eb64ef18c2b1b750666e98a293ed459549f9e3c3
 ```
 
-The recorded offline build completed successfully with 55 passing
+The recorded offline build completed successfully with 60 passing
 JUnit tests, zero failures, zero errors and zero skipped tests.
 
 The checksum identifies this particular verified artifact.
@@ -91,7 +91,7 @@ with absolute executable paths.
 The installer creates:
 
 ```text
-private/runtime-c09c049/
+private/runtime-74f1382/
     ef.jar
     toolchain.json
     cache/repository/
@@ -117,6 +117,8 @@ Validate the runtime checksum and configuration:
 ```powershell
 node --input-type=module -e "import {jar,pin,hash} from './live/config.mjs'; if(hash(jar)!==pin) process.exit(1); console.log('Runtime integrity: PASS')"
 ```
+
+Run the separate timeout regression with node live/timeout-test.mjs. If cleanup cannot be confirmed, the server refuses new work. Stop it and verify worker termination before restarting.
 
 ## Start and stop
 
@@ -177,7 +179,7 @@ scenarios. It does not execute the Java CLI.
 - Private runtime data, reports, logs and exports must remain private.
 - A test-gate PASS is not human release approval.
 
-## Current validation and limitations
+## Earlier validation and limitations (before 74f1382)
 
 - Backend tests: 55/55 passed.
 - Browser action checks: 24/24 passed.

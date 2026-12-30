@@ -45,7 +45,7 @@ await probe('content type',400,'/api/run',{'content-type':'text/plain'})
 await probe('invalid request id',400,'/api/run',{'x-ef-request':'invalid'})
 await probe('uninitialized',412,'/api/run')
 await probe('wrong method',405,'/api/run',{},'PUT')
-for(const f of ['/private/e283qa/ef.jar','/private/runtime-c09c049/ef.jar','/private/runtime-c09c049/build-provenance.json','/private/runtime-c09c049/config-original.mjs','/private/portable-build-example/build.log','/.git/config','/live/server.mjs','/backend/pom.xml','/api/status'])await probe(f,404,f,{},'GET')
+for(const f of ['/private/e283qa/ef.jar','/private/runtime-74f1382/ef.jar','/private/runtime-74f1382/build-provenance.json','/private/runtime-74f1382/config-original.mjs','/private/portable-build-example/build.log','/.git/config','/live/server.mjs','/backend/pom.xml','/api/status'])await probe(f,404,f,{},'GET')
 const cli=()=>fs.readFileSync(join(base,'cli.jsonl'),'utf8').trim().split('\n').map(JSON.parse)
 const capture=async name=>{
  await p.screenshot({path:join(base,name+'.png'),fullPage:true})

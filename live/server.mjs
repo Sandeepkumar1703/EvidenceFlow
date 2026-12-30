@@ -1,7 +1,7 @@
 ﻿import {createServer} from 'node:http'
 import fs from 'node:fs'
 import {join,resolve} from 'node:path'
-import {fork,spawnSync} from 'node:child_process'
+import {fork,execFile} from 'node:child_process'
 import {randomBytes} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
 import ts from 'typescript'
@@ -35,7 +35,7 @@ export async function start({base=join(root,'private/live'),port=4175,audit=fals
  }
  fs.writeFileSync(lock,String(process.pid),{flag:'wx'})
  if(fs.existsSync(stop))fs.unlinkSync(stop)
- let origin,host,session,expires=0,busy=false,job=null,closing=false,started=0
+ let origin,host,session,expires=0,busy=false,job=null,closing=false,cleanupFailed=false,started=0
  const pending=new Map(),seen=new Set()
  const hasRepo=()=>fs.existsSync(join(base,'active.json'))
  const tick=()=>Date.now()
@@ -46,21 +46,39 @@ export async function start({base=join(root,'private/live'),port=4175,audit=fals
    cwd:base,env:environment(base),execArgv:['--max-old-space-size=96'],windowsHide:true,
    stdio:['ignore','ignore',audit?'inherit':'ignore','ipc']
   })
-  let result,expired=false
+  let result,closed=false,stopping=false
+  const release=()=>{if(closed&&!stopping)busy=false}
   const timer=setTimeout(()=>{
-   expired=true
-   const kill=spawnSync('C:/Windows/System32/taskkill.exe',['/PID',String(child.pid),'/T','/F'],{windowsHide:true,timeout:10000})
-   if(kill.status!==0){closing=true;child.kill()}
+   // Publish before stopping the tree. Late IPC must never turn a timeout into PASS.
+   j.done=true
+   j.error='Execution timed out'
+   stopping=true
+   const stopped=error=>{
+    if(error){
+     // Keep authenticated status/job reads available. Refuse further work until restart.
+     cleanupFailed=true
+     if(!closed)child.kill()
+    }
+    stopping=false
+    release()
+   }
+   if(!child.pid||child.exitCode!==null||child.signalCode!==null){stopped(Error('Worker exited'));return}
+   try{
+    execFile('C:/Windows/System32/taskkill.exe',['/PID',String(child.pid),'/T','/F'],
+     {windowsHide:true,timeout:10000},stopped)
+   }catch(e){stopped(e)}
   },timeout)
-  child.on('message',m=>{if(m.phase)j.phase=m.phase;else result=m})
+  child.on('message',m=>{if(j.done)return;if(m.phase)j.phase=m.phase;else result=m})
   child.on('error',()=>{result={error:'Worker unavailable'}})
   child.once('close',code=>{
    clearTimeout(timer)
-   j.done=true
-   if(expired)j.error='Execution timed out'
-   else if(code!==0||!result?.data)j.error=result?.error||'Worker unavailable'
-   else j.data=result.data
-   busy=false
+   closed=true
+   if(!j.done){
+    j.done=true
+    if(code!==0||!result?.data)j.error=result?.error||'Worker unavailable'
+    else j.data=result.data
+   }
+   release()
   })
  }
  const server=createServer({maxHeaderSize:8192,requestTimeout:8000,headersTimeout:5000},(req,res)=>{
@@ -104,9 +122,12 @@ export async function start({base=join(root,'private/live'),port=4175,audit=fals
    const op=operations.find(x=>req.url==='/api/'+x)
    if(!op)return send(404)
    if(busy||seen.has(key))return send(409)
+   if(cleanupFailed)return send(503)
    if(!hasRepo()&&!['init','missing'].includes(op))return send(412)
    if(started>=150||fs.readdirSync(base).length>=150)return send(429)
-   seen.add(key);launch(op,key);return send(202,{key})
+   seen.add(key)
+   try{launch(op,key)}catch{busy=false;job={key,done:true,error:'Worker unavailable'}}
+   return send(202,{key})
   }catch{send(500)}
  })
  server.maxConnections=20
