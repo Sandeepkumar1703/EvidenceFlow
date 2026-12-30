@@ -1,5 +1,10 @@
 # Development evidence
 
+## Local qualification at 524acb9
+
+[Current results and submission worksheet](../docs/07-ship/qualification.md). All 62 required tests and ten N4 measurements passed. N6/T19 remains unresolved at 11/12. N7 and manual accessibility are pending. Release approval NOT_GRANTED. Earlier results below are historical.
+
+
 ## Native application review · 5dbfdae
 
 [Validation dossier](../docs/07-ship/native-validation.md) · [Independent assessment](../docs/07-ship/human-review.md) · [Owner checklist](../docs/07-ship/owner-checklist.md) · [Publication method](../docs/07-ship/publication-method.md)

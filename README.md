@@ -1,5 +1,10 @@
 # EvidenceFlow
 
+## Local qualification at 524acb9
+
+[Current results and submission worksheet](docs/07-ship/qualification.md). All 62 required tests and ten N4 measurements passed. N6/T19 remains unresolved at 11/12. N7 and manual accessibility are pending. Release approval NOT_GRANTED. Earlier results below are historical.
+
+
 **Revision-bound test evidence. Verifiable release decisions.**
 
 EvidenceFlow is a local-first developer tool that determines whether

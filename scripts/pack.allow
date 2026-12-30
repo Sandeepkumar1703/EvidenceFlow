@@ -1,5 +1,5 @@
 3218528622156834ddc360e8c1b2526dd09a6c31  AGENTS.md
-381ff6f655365eb41fa0f3352371fffa9dd6ccc1  README.md
+3c606141e76d3a01657f0e364fa941322996efa5  README.md
 04079918ebcca033a6c07511326c09a18f199151  codex-evidence/01-understand/2026-12-22-01.md
 99c38d930420e429acadafc44b66685ad36c47f6  codex-evidence/02-plan/2026-12-22-02.md
 10749adba7f540ade2492d39461e794985942988  codex-evidence/03-build/2026-12-22-03.md
@@ -13,7 +13,7 @@ a5d997e25f9e319f0744c42316db4f1dc0b9a05a  codex-evidence/07-ship/2026-12-27-01.m
 96300dcc2be36f61a3a176b390321d3644882a97  codex-evidence/08-automate/2026-12-27-02.md
 e04804e8eba38b0828f04c67f73681eaf7d89659  codex-evidence/08-automate/2026-12-27-04.md
 3f2d721d3747e983e90029be78194b3b25c1247a  codex-evidence/08-automate/2026-12-27-05.md
-0f325f1f29c4629f91f5ee448cc6f562c0716827  codex-evidence/README.md
+f29ddc58bfe95ac27136cbffeca976656a45f572  codex-evidence/README.md
 5230caa69eca492e3991452eaf0848dd8aa2576d  docs/01-understand/acceptance.md
 9a30ef97a4e443b469ae31c639c89d1d41a1d49f  docs/01-understand/brief.md
 cc8156e2b941bc4e0ae9e56f193c1b861b934f42  docs/02-plan/architecture.md
@@ -23,9 +23,9 @@ f1f12dab1ac5e9339035a22b817b6633b3a3f3d7  docs/03-build/experiment.md
 582fe73667d4ed7a9821736485622c4a3c283965  docs/03-build/traceability.md
 66c994f058c888fae3523b37828736fbd1f1db27  docs/05-review/traceability.md
 c497d315f04c7c41f7572c068c6a2eb2c27dc5f2  docs/06-document/traceability.md
-d3ec75d04d9592e8c93591beb5b5e11e846994e4  docs/07-ship/README.md
-5c0c17574e6b1ffdaa0a1957552a3f1060d84b2e  docs/07-ship/submission-readiness.md
-19834638249e81255998933d293a8528995712cd  docs/08-automate/README.md
+f8d35869dd8ae1bb5fa60c254e43596fcac7f897  docs/07-ship/README.md
+76fed4ec8c28a38565da1d9a89c60656d5f26bb9  docs/07-ship/submission-readiness.md
+2ab7b70f2b9c01e03ce979f9f9e53e85197a4449  docs/08-automate/README.md
 85fe05f86fd189f9c8549d4b9171c68d095f9bdd  codex-evidence/08-automate/2026-12-28-02.md
 0027368c08871dc0f980a1de9f3b18c8f4d14d90  codex-evidence/08-automate/2026-12-28-03.md
 c4bd04d7ba4e4703d426cd4e4e4c3d11f30c73a4  codex-evidence/08-automate/2026-12-29-01.md
@@ -39,3 +39,5 @@ e5db888ec0dd3dbb5d0250eceb746d36a33742f3  docs/07-ship/publication-method.md
 f67be8038defd29746d9a723388da16dac0c710e  docs/07-ship/native-validation.md
 ad97bf56f3510ace6d07661710bc483d02597e9c  codex-evidence/08-automate/2026-12-29-04.md
 bbddb56ed6c62e14f823287c1983b32cac267589  codex-evidence/08-automate/2026-12-30-01.md
+3a9bd6ce4373eb131c28459ec0dd4500fce1b00f  docs/07-ship/qualification.md
+7e4d93af06ad986455e14fa54d23a8257255bcf1  codex-evidence/08-automate/2026-12-30-02.md

@@ -1,5 +1,10 @@
 # Competition submission preparation checklist
 
+## Local qualification at 524acb9
+
+[Current results and submission worksheet](qualification.md). All 62 required tests and ten N4 measurements passed. N6/T19 remains unresolved at 11/12. N7 and manual accessibility are pending. Release approval NOT_GRANTED. Earlier results below are historical.
+
+
 ## Native application review · 5dbfdae
 
 [Validation dossier](native-validation.md) · [Independent assessment](human-review.md) · [Owner checklist](owner-checklist.md) · [Publication method](publication-method.md)
