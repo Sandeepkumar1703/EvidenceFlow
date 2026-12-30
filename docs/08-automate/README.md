@@ -1,6 +1,12 @@
 # Stage 08 · Automate
 
-## Application review at 24d2d84
+## Native application review · 5dbfdae
+
+[Validation dossier](../07-ship/native-validation.md) · [Independent assessment](../07-ship/human-review.md) · [Owner checklist](../07-ship/owner-checklist.md) · [Publication method](../07-ship/publication-method.md)
+
+The 61 required application tests passed on the exact original application commit. Native verification allows the test gate only. Fresh N4 latency missed one of ten targets. N6/T19 remains unresolved at 11/12, N7 is pending and release approval is NOT_GRANTED. Earlier records retain their original scope.
+
+## Historical application review at 24d2d84
 
 [Validation dossier](../07-ship/candidate-validation.md) · [Independent assessment](../07-ship/candidate-review.md) · [Owner checklist](../07-ship/owner-checklist.md)
 

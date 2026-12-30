@@ -73,7 +73,7 @@ After the cache is populated, the documented offline path is:
 
 ### Quick start and repository registration
 
-Use a dedicated reviewed fixture, not an arbitrary repository. The fixture must be a clean Git repository with a committed `pom.xml`, a tracked and valid `ef-suite.json`, required source/tests, and an ignored `.evidenceflow/` store. `ef init` does not generate or overwrite the suite declaration. The [parcel experiment](../03-build/experiment.md) documents a complete four-case fixture and its historical commits.
+Use a dedicated reviewed fixture. The application can also verify its own committed suite in an isolated clean checkout. See [native matching](../07-ship/native-validation.md) for supported identities. The fixture must be a clean Git repository with a committed `pom.xml`, a tracked and valid `ef-suite.json`, required source/tests, and an ignored `.evidenceflow/` store. `ef init` does not generate or overwrite the suite declaration. The [parcel experiment](../03-build/experiment.md) documents a complete four-case fixture and its historical commits.
 
 From that fixture, with the project shim available on PATH (or by calling `scripts\ef.cmd` from this checkout):
 

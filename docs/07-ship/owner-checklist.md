@@ -1,6 +1,6 @@
-# Owner checklist for the 24d2d84 application
+# Owner checklist for the 5dbfdae application
 
-Local review only. Release approval NOT_GRANTED. [Candidate dossier](candidate-validation.md) · [Independent review](candidate-review.md)
+Local review only. Release approval NOT_GRANTED. [Candidate dossier](native-validation.md) · [Independent review](human-review.md)
 
 ## Manual accessibility
 
@@ -15,8 +15,8 @@ Use the reviewed static build and an authorized local session on Windows. Test o
 
 ## Publication sequence for the owner
 
-1. Resolve historical privacy first. The private branch and the last locally recorded remote-tracking snapshot contain individual assessment material. Keep the originals restricted. Decide whether to obtain documented informed permission for disclosure or authorize a separate sanitized history with retained attribution. A later deletion, a mailmap or changing future email settings cannot clear earlier objects. Inspect every ref intended for publication, repository metadata, artifacts, logs and downloadable archives. Do not turn the existing repository public as a shortcut.
-2. Recheck competition rules, workshop eligibility, permitted evidence formats and time zone directly with the organizer. The target of 31 December 2026 at 19:43 IST is owner-selected and unverified. Complete independent tests, manual accessibility and [human review](candidate-review.md). Record an actual release decision. Approval of local preparation does not authorize external actions.
+1. Inspect the [local publication method](publication-method.md) and the entire transformed history before authorizing any remote operation. Preserve the original privately. Keep the private identity and revision maps outside the transformed repository. Check every intended ref, artifact, archive and log for personal data. Do not change the visibility of the original.
+2. Recheck competition rules, workshop eligibility, permitted evidence formats and time zone directly with the organizer. The target of 31 December 2026 at 19:43 IST is owner-selected and unverified. Complete independent tests, manual accessibility and [human review](human-review.md). Record an actual release decision. Approval of local preparation does not authorize external actions.
 3. After separate permission for private remote updates and hosted CI, verify the approved destination and branch, compare the remote history with local ancestry and review workflow permissions. Push only the reviewed branch by normal fast-forward to the approved private destination. Stop on divergence. Never push all refs. Record the full remote SHA, compare with the local SHA and retain the workflow URL, job IDs, logs and timestamps privately.
 4. On that SHA inspect both Windows jobs in .github/workflows/ci.yml. Confirm Java 21, Maven 3.10.3, backend test counts, no skips, Node 24, both TypeScript checks and the build. A green build alone does not establish asset equality. Verify the five SHA256SUMS entries independently and check the logs for sensitive material. The workflow does not perform independent human review or all browser checks.
 5. For a sanitized or changed commit, rebuild and bind a fresh dossier and draft to its exact history. Confirm the submission ZIP identifies the approved evidence revision and its documented application ancestor. Recheck byte size, allowlist, disclosures, checksums and privacy. Replace the local draft label only through explicit approval and a reviewed release process. Do not submit this draft as released.

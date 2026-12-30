@@ -7,11 +7,11 @@ test evidence genuinely supports the exact Git revision being reviewed.
 
 Built for the GeeksforGeeks Build with Codex challenge.
 
-## Application review at 24d2d84
+## Native application review · 5dbfdae
 
-[Validation dossier](docs/07-ship/candidate-validation.md) · [Independent assessment](docs/07-ship/candidate-review.md) · [Owner checklist](docs/07-ship/owner-checklist.md)
+[Validation dossier](docs/07-ship/native-validation.md) · [Independent assessment](docs/07-ship/human-review.md) · [Owner checklist](docs/07-ship/owner-checklist.md) · [Publication method](docs/07-ship/publication-method.md)
 
-The application revision is fixed for this review. Later evidence-only commits identify the packaging revision separately. Release approval remains NOT_GRANTED. Older checkpoints below retain the status and candidate identities observed at the time.
+The 61 required application tests passed on the exact original application commit. Native verification allows the test gate only. Fresh N4 latency missed one of ten targets. N6/T19 remains unresolved at 11/12, N7 is pending and release approval is NOT_GRANTED. Earlier records retain their original scope.
 
 ## The problem
 
@@ -97,7 +97,7 @@ security certification or authorization to deploy.
 See the [developer guide](docs/06-document/README.md) for exact
 command syntax, prerequisites and examples.
 
-## Verification results
+## Historical verification results before the native review
 
 The following results were recorded during local validation.
 They describe the tested artifacts, not every future revision.
@@ -210,9 +210,8 @@ Remote CI execution has not yet been verified.
 
 ## Known limitations and release status
 
-- An intermittent timeout-recovery failure remains unresolved.
-- Instrumented recovery runs passed, but this does not establish
-  that the underlying timing issue has been eliminated.
+- A timeout reporting race was corrected. Earlier untraced failures remain unexplained.
+- The changed executable requires further N4 latency investigation.
 - Manual accessibility contrast review remains outstanding.
 - Clean-workspace installation was verified on the existing
   Windows host, not an independent machine.

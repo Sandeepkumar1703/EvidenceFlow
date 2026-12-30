@@ -1,6 +1,12 @@
 # Stage 07 · Ship — local preparation closeout
 
-**Current candidate c6fcc6a · release withheld.** Warm N4 passed 10/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-28-03.md) and [current matrix](../08-automate/README.md).
+## Native application review · 5dbfdae
+
+[Validation dossier](native-validation.md) · [Independent assessment](human-review.md) · [Owner checklist](owner-checklist.md) · [Publication method](publication-method.md)
+
+The 61 required application tests passed on the exact original application commit. Native verification allows the test gate only. Fresh N4 latency missed one of ten targets. N6/T19 remains unresolved at 11/12, N7 is pending and release approval is NOT_GRANTED. Earlier records retain their original scope.
+
+**Historical candidate c6fcc6a · release withheld.** Warm N4 passed 10/10. N6/T19 failed at 11/12. N7 pending. Apache-2.0 applied. See the [validation record](../../codex-evidence/08-automate/2026-12-28-03.md) and [current matrix](../08-automate/README.md).
 
 The Ship record below describes its original candidate. Stage 08 subsequently received local authorization. The current JAR matches both clean builds. Commons, Plexus and Snappy fixes verified in the exercised plugin classpaths. Broader dependency, attribution and private draft review remain open.
 
