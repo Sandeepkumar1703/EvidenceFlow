@@ -23,7 +23,8 @@ record ProcessRun(Instant startedAt, Instant endedAt, long elapsedMs, Integer ex
         pb.environment().keySet().removeIf(k -> k.startsWith("GIT_") || k.startsWith("MAVEN_")
                 || Set.of("_JAVA_OPTIONS", "JDK_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS", "CLASSPATH").contains(k));
         pb.environment().put("GIT_TERMINAL_PROMPT", "0");
-        var pool = Executors.newVirtualThreadPerTaskExecutor();
+        // Two blocking pipes per process. Keep both draining even on a small JVM.
+        var pool = Executors.newFixedThreadPool(2, Thread.ofPlatform().daemon().factory());
         Instant start = Instant.now();
         long nanos = System.nanoTime();
         Process process = null;

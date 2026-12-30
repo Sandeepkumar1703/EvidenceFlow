@@ -27,7 +27,7 @@ record Git(Path root) {
     }
 
     State state() throws IOException, InterruptedException {
-        String[] entries = git("status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all",
+        String[] entries = git("status", "--porcelain=v2", "--branch", "--no-ahead-behind", "-z", "--untracked-files=all",
                 "--ignore-submodules=none").split("\0");
         String head = null;
         boolean clean = true;
@@ -62,7 +62,7 @@ record Git(Path root) {
             checkFixture();
             return null;
         });
-        Thread.startVirtualThread(fixture);
+        Thread.ofPlatform().daemon().start(fixture);
         try {
             var observed = observe();
             recordState.accept(observed);
@@ -81,12 +81,13 @@ record Git(Path root) {
                 () -> git("check-ignore", ".evidenceflow/probe"));
         String tracked = pair.first();
         boolean wrapper = false;
+        var stageZero = java.util.regex.Pattern.compile("H 100(644|755) [0-9a-f]+ 0");
         for (String entry : tracked.split("\0")) {
             int tab = entry.indexOf('\t');
             IO.require(tab > 0);
             String metadata = entry.substring(0, tab);
             String path = entry.substring(tab + 1);
-            IO.require(metadata.matches("H 100(644|755) [0-9a-f]+ 0"));
+            IO.require(stageZero.matcher(metadata).matches());
             if (path.equals(".mvn/wrapper/maven-wrapper.properties")) {
                 wrapper = true;
                 continue;
@@ -125,16 +126,17 @@ record Git(Path root) {
 
     private static <A,B> Pair<A,B> parallel(Callable<A> first, Callable<B> second)
             throws IOException, InterruptedException {
+        // Each pair already has a caller. Only its sibling needs a new thread.
         var a = new FutureTask<>(first);
         var b = new FutureTask<>(second);
-        Thread.startVirtualThread(a);
-        Thread.startVirtualThread(b);
+        Thread.ofPlatform().daemon().start(b);
         try {
+            a.run();
             return new Pair<>(a.get(), b.get());
         } catch (ExecutionException e) {
-            a.cancel(true);
-            b.cancel(true);
             throw failure(e);
+        } finally {
+            b.cancel(true);
         }
     }
 

@@ -49,6 +49,7 @@
       "ef.StoreTest#changingStartCannotHideLatestAttempt",
       "ef.StoreTest#localSelectionAndReplay",
       "ef.StoreTest#verdictsAndPrecedence",
+      "ef.TestMatrixTest#fixtureRechecksIndexAndCheckout",
       "ef.TestMatrixTest#t01UnbornMissingAndWrongRepositoryBlock",
       "ef.TestMatrixTest#t02SameShaBranchKeepsEvidenceAndNewShaIsStale",
       "ef.TestMatrixTest#t03StableSnapshotsAcceptBothTreesAndRejectEverySourceOrRunnerDrift",

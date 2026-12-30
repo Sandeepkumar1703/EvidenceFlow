@@ -19,6 +19,29 @@ class TestMatrixTest {
     private final Policy required = new Policy("REQ-1", "1", "suite", List.of(A), List.of(), "none");
     private final Policy.Inputs inputs = new Policy.Inputs(required, "1".repeat(64), "2".repeat(64));
 
+    @Test void fixtureRechecksIndexAndCheckout() throws Exception {
+        Git git = new Git(root);
+        git.git("init", "-b", "main");
+        Files.writeString(root.resolve(".gitignore"), ".evidenceflow/\n");
+        Files.writeString(root.resolve("pom.xml"), "build");
+        Files.writeString(root.resolve("ef-suite.json"), "{}");
+        git.git("add", ".");
+        git.git("-c", "user.name=Test", "-c", "user.email=test@localhost.invalid", "commit", "-m", "fixture");
+        var initial = git.observeFixture(x -> {}).state();
+        assertTrue(initial.clean());
+        Files.writeString(root.resolve("extra"), "untracked");
+        assertFalse(git.state().clean());
+        Files.delete(root.resolve("extra"));
+        for (String flag : List.of("assume-unchanged", "skip-worktree")) {
+            git.git("update-index", "--" + flag, "pom.xml");
+            assertThrows(IllegalArgumentException.class, () -> git.observeFixture(x -> {}));
+            git.git("update-index", "--no-" + flag, "pom.xml");
+        }
+        assertEquals(initial, git.observeFixture(x -> {}).state());
+        Files.writeString(root.resolve(".gitignore"), "");
+        assertThrows(IOException.class, () -> git.observeFixture(x -> {}));
+    }
+
     @Test void t01UnbornMissingAndWrongRepositoryBlock() throws Exception {
         Path repo = Files.createDirectory(root.resolve("unborn"));
         Git git = new Git(repo);
