@@ -78,4 +78,22 @@ class InvocationTest {
         Files.writeString(mvn.resolve("extensions.xml"), "<extensions/>");
         assertThrows(IllegalArgumentException.class, () -> Git.checkWrapper(root, true));
     }
+
+    @Test void localAndImportedManifestsPreserveIndexedIdentities() throws Exception {
+        String rev = "a".repeat(40), digest = "b".repeat(64), now = "2026-01-01T00:00:00Z";
+        var snap = new Manifest.Snapshot(rev, true, rev, true);
+        var xml = xml("check(String)[1]", "");
+        var m = new Manifest(1, UUID.randomUUID(), UUID.randomUUID(), 1, rev, snap, snap,
+                new Manifest.Execution(Policy.COMMAND, now, now, 1, 0, "21", "3.10.3"),
+                policy(FIRST), Reports.parse(List.of(xml)),
+                List.of(new Reports.Artifact("reports/TEST-ef.Example.xml", xml.length, IO.sha(xml))),
+                new Manifest.Configuration(digest, digest, digest),
+                new Manifest.Provenance("local-runner", Manifest.VERSION, List.of("synthetic")));
+        var data = IO.encode(m);
+        assertEquals(m, Manifest.checked(data));
+        assertEquals(m, Manifest.imported(data));
+        var bad = new String(data, UTF_8).replace("[1]", "[01]").getBytes(UTF_8);
+        assertThrows(IllegalArgumentException.class, () -> Manifest.checked(bad));
+        assertThrows(IllegalArgumentException.class, () -> Manifest.imported(bad));
+    }
 }

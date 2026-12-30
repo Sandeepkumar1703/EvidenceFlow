@@ -26,6 +26,7 @@
       "ef.ImportsTest#quarantineRestartChecksClaimManifestAndArtifacts",
       "ef.ImportsTest#sequenceCollisionIsQuarantinedAndBlocksTheLocalAttempt",
       "ef.InvocationTest#distinctInvocationsAndLegacyMethods",
+      "ef.InvocationTest#localAndImportedManifestsPreserveIndexedIdentities",
       "ef.InvocationTest#missingWrongSkippedAndFailedInvocationsBlock",
       "ef.InvocationTest#onlyPinnedWrapperMetadataAllowed",
       "ef.InvocationTest#rejectAliasedAndConflictingReportsAcrossFiles",

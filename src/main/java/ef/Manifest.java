@@ -97,9 +97,10 @@ record Manifest(int schemaVersion, UUID evidenceId, UUID repositoryId, int seque
     }
 
     private static void validateResults(Results r) {
+        var kinds = new HashMap<String,Boolean>();
         for (var group : List.of(r.executed(), r.passed(), r.failed(), r.errors(), r.skipped())) {
-            require(group.size() <= 10_000 && group.stream().allMatch(id -> id != null && id.length() <= 256
-                    && id.matches("[A-Za-z_$][A-Za-z0-9_$.]*#[A-Za-z_$][A-Za-z0-9_$]*")));
+            require(group.size() <= 10_000);
+            for (String id : group) Policy.validateCase(id, kinds);
         }
     }
 
