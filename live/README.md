@@ -25,20 +25,20 @@ has not yet been established.
 Source revision:
 
 ```text
-74f1382928088885dd1cc328d451c8d18a1487c5
+45ee5c3c4de283de443a006ea15fda90057f9fd2
 ```
 
 Artifact: ef.jar
 
-Size: 3,628,011 bytes
+Size: 3,628,093 bytes
 
 SHA-256:
 
 ```text
-b27540bff8aa8be40510a3e4eb64ef18c2b1b750666e98a293ed459549f9e3c3
+f7038d36ee13fbe806c7cb194b8b26dc62b6aaf647a64d6710ea5c4d52b14fea
 ```
 
-The recorded offline build completed successfully with 60 passing
+The recorded offline build completed successfully with 61 passing
 JUnit tests, zero failures, zero errors and zero skipped tests.
 
 The checksum identifies this particular verified artifact.
@@ -91,7 +91,7 @@ with absolute executable paths.
 The installer creates:
 
 ```text
-private/runtime-74f1382/
+private/runtime-45ee5c3/
     ef.jar
     toolchain.json
     cache/repository/
@@ -179,7 +179,7 @@ scenarios. It does not execute the Java CLI.
 - Private runtime data, reports, logs and exports must remain private.
 - A test-gate PASS is not human release approval.
 
-## Earlier validation and limitations (before 74f1382)
+## Earlier validation and limitations (before 45ee5c3)
 
 - Backend tests: 55/55 passed.
 - Browser action checks: 24/24 passed.
