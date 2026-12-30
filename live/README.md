@@ -25,20 +25,20 @@ has not yet been established.
 Source revision:
 
 ```text
-45ee5c3c4de283de443a006ea15fda90057f9fd2
+2d8063b85159d690d618ca02d16c5351cb284892
 ```
 
 Artifact: ef.jar
 
-Size: 3,628,093 bytes
+Size: 3,628,480 bytes
 
 SHA-256:
 
 ```text
-f7038d36ee13fbe806c7cb194b8b26dc62b6aaf647a64d6710ea5c4d52b14fea
+70a6eaa0d719e2972658bfb7ce7009ccd9791f0fc11c7844e000c79ef9ffec6a
 ```
 
-The recorded offline build completed successfully with 61 passing
+The recorded offline build completed successfully with 62 passing
 JUnit tests, zero failures, zero errors and zero skipped tests.
 
 The checksum identifies this particular verified artifact.
@@ -91,7 +91,7 @@ with absolute executable paths.
 The installer creates:
 
 ```text
-private/runtime-45ee5c3/
+private/runtime-2d8063b/
     ef.jar
     toolchain.json
     cache/repository/

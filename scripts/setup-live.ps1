@@ -18,9 +18,9 @@ $ErrorActionPreference = "Stop"
 
 $root = Split-Path $PSScriptRoot -Parent
 
-$runtime = Join-Path $root "private\runtime-45ee5c3"
+$runtime = Join-Path $root "private\runtime-2d8063b"
 
-$expected = "f7038d36ee13fbe806c7cb194b8b26dc62b6aaf647a64d6710ea5c4d52b14fea"
+$expected = "70a6eaa0d719e2972658bfb7ce7009ccd9791f0fc11c7844e000c79ef9ffec6a"
 
 if ($env:OS -ne "Windows_NT") {
     throw "This setup supports Windows only."
