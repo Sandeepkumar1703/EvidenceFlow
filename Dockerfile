@@ -49,9 +49,13 @@ COPY --from=build /app/fixtures fixtures
 COPY demo/server.mjs demo/scenarios.mjs demo/index.html demo/app.js demo/demo.css demo/
 COPY frontend/mark.svg frontend/style.css frontend/
 COPY LICENSE NOTICE ./
-RUN mkdir -p /opt/cache/repository && chgrp -R 10001 fixtures && chmod -R g+rX,a-w fixtures && \
-    for lock in fixtures/*/.evidenceflow/lock; do chown 10001:10001 "$lock" && chmod 600 "$lock"; done
-USER 10001:10001
+RUN mkdir -p /opt/cache/repository && \
+    chown -R root:0 fixtures && \
+    chmod -R g+rX,a-w fixtures && \
+    for lock in fixtures/*/.evidenceflow/lock; do \
+        chown 10001:0 "$lock" && chmod 600 "$lock"; \
+    done
+USER 10001:0
 ENV PORT=10000 CONTAINER=1
 EXPOSE 10000
 # A second Node runtime for each probe contends with verification on 0.1 CPU.
