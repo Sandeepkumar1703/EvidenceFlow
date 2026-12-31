@@ -12,8 +12,26 @@ COPY mvnw pom.xml NOTICE LICENSE ef-suite.json ./
 COPY third-party third-party
 COPY src src
 COPY docs/02-plan/manifest.schema.json docs/02-plan/
-RUN --mount=type=cache,target=/opt/cache/repository sh mvnw -B -ntp -Dmaven.repo.local=/opt/cache/repository verify && \
-    cp -a "$(dirname "$(dirname "$(find /opt/cache/wrapper -name maven-core-3.10.3.jar -print -quit)")")" /opt/maven
+
+RUN set -eu; \
+    url="$(sed -n 's/^distributionUrl=//p' .mvn/wrapper/maven-wrapper.properties | tr -d '\r')"; \
+    checksum="$(sed -n 's/^distributionSha256Sum=//p' .mvn/wrapper/maven-wrapper.properties | tr -d '\r')"; \
+    test -n "$url"; \
+    test -n "$checksum"; \
+    curl --fail --show-error --silent --location \
+      --retry 5 --retry-all-errors \
+      --connect-timeout 30 --max-time 180 \
+      "$url" -o /tmp/maven.zip; \
+    printf '%s  /tmp/maven.zip\n' "$checksum" | sha256sum -c -; \
+    unzip -q /tmp/maven.zip -d /opt; \
+    mv /opt/apache-maven-3.10.3 /opt/maven; \
+    rm /tmp/maven.zip; \
+    /opt/maven/bin/mvn --version
+
+RUN --mount=type=cache,target=/opt/cache/repository \
+    /opt/maven/bin/mvn -B -ntp \
+    -Dmaven.repo.local=/opt/cache/repository verify
+
 COPY live/template live/template
 COPY live/fixture.mjs live/
 COPY demo/seed.mjs demo/scenarios.mjs demo/
