@@ -125,6 +125,12 @@ export function createDemo({root=resolve('fixtures'),jar=resolve('ef.jar'),origi
   return {server,close}
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+    log({
+    event:'runtime_identity',
+    uid:process.getuid?.(),
+    gid:process.getgid?.(),
+    groups:process.getgroups?.()
+  })
   const host=process.env.RENDER_EXTERNAL_HOSTNAME
   if(process.env.RENDER&&!host)throw Error('Missing Render hostname')
   if(host)assert.match(host,/^[a-z0-9-]+\.onrender\.com$/)
