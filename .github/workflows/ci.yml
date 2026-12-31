@@ -159,8 +159,44 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           docker build -t ef-ci .
           docker run --detach --name ef-check --memory=512000000 --memory-swap=512000000 --cpus=.1 --pids-limit=96 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=12m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 ef-ci
-          trap 'docker stop ef-check' EXIT
-          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:10000/ready
+          cleanup() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              echo "Container diagnostics:"
+              docker inspect --format '{{json .State}}' ef-check || true
+              docker logs --tail 100 ef-check || true
+            fi
+            docker rm -f ef-check >/dev/null 2>&1 || true
+            exit "$rc"
+          }
+          trap cleanup EXIT
+
+          echo "Waiting for EvidenceFlow readiness..."
+          ready=0
+
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --show-error \
+              --connect-timeout 2 --max-time 5 \
+              http://127.0.0.1:10000/ready; then
+              ready=1
+              echo
+              echo "EvidenceFlow is ready."
+              break
+            fi
+
+            if [ "$(docker inspect --format '{{.State.Running}}' ef-check)" != "true" ]; then
+              echo "Container stopped unexpectedly."
+              exit 1
+            fi
+
+            echo "Readiness attempt $attempt/60"
+            sleep 2
+          done
+
+          if [ "$ready" -ne 1 ]; then
+            echo "EvidenceFlow readiness check failed."
+            exit 1
+          fi
           node demo/check.mjs
           node demo/browser-test.mjs
           docker run --rm --network none --cap-drop ALL -v "$PWD/demo/limits.mjs:/app/demo/limits.mjs:ro" ef-ci node demo/limits.mjs fixtures ef.jar
