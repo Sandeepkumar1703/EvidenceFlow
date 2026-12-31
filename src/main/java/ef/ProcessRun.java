@@ -13,7 +13,9 @@ record ProcessRun(Instant startedAt, Instant endedAt, long elapsedMs, Integer ex
     private static Capture drain(InputStream stream) throws IOException {
         try (stream) {
             byte[] buf = stream.readNBytes(IO.MIB);
-            return new Capture(buf, stream.transferTo(OutputStream.nullOutputStream()) > 0);
+            // A short readNBytes already reached EOF. On Linux a timed-out
+            // process can close its pipe before a redundant second read.
+            return new Capture(buf, buf.length == IO.MIB && stream.transferTo(OutputStream.nullOutputStream()) > 0);
         }
     }
 

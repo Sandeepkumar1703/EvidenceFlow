@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvidenceFlow · Verify a revision</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/demo.css">
+<script type="module" src="/app.js"></script></head>
+<body><a class="skip" href="#check">Skip to verification</a>
+<header><div class="wrap row"><a href="/" class="brand"><img alt="" src="/mark.svg" width="30" height="30">EvidenceFlow</a>
+<nav aria-label="Workspace"><a href="#history">History</a><a href="#guide">How it works</a></nav></div></header>
+<main class="wrap">
+<div class="eyebrow">PARCEL FEE SUITE &nbsp; / &nbsp; FEE-1 v1</div>
+<h1>Did the tests cover <em>this revision?</em></h1>
+<p>Choose a case and run the Java verifier. It checks Git and saved JUnit evidence now. The four tests ran when this demo was built.</p>
+<div class="work">
+<form class="panel" id="check"><label for="case">Verification scenario</label>
+<select id="case">
+<option value="pass">All required tests passed</option><option value="fail">Boundary test failed</option>
+<option value="stale">Different revision</option><option value="missing">No saved run</option>
+<option value="skip">Required test skipped</option><option value="dirty">Uncommitted edit</option>
+<option value="duplicate">Identical replay</option><option value="conflict">Conflicting replay</option>
+<option value="corrupt">Changed report</option></select>
+<p id="context"></p><button class="btn primary" id="run">Verify revision</button></form>
+<section aria-labelledby="heading" class="panel"><h2 id="heading">Verification result</h2>
+<div role="status" aria-atomic="true" id="status">No decision yet</div><div id="proof"></div></section>
+</div>
+<section id="history"><div class="row"><h2>Checks in this tab</h2><button id="reset">Reset demo</button></div>
+<p>Only the latest ten checks stay in memory. Reload or reset to clear them.</p><ol id="list"></ol></section>
+<section id="guide"><h2>How it works</h2>
+<p>Developers and reviewers can compare the requested commit with the commit actually tested. The CLI checks the checkout, selects the latest applicable attempt and validates report hashes and exact test identities.</p>
+<p><strong>ALLOW</strong> covers this test gate alone. <strong>BLOCK</strong> means the evidence cannot support a pass. Follow the suggested action in your own project. This demo accepts no repositories, uploads or commands.</p></section>
+</main></body></html>

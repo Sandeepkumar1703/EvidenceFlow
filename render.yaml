@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: evidenceflow
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: release/public-demo
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /ready
+    autoDeployTrigger: checksPass

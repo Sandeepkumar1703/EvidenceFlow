@@ -84,6 +84,10 @@ jobs:
             exit $LASTEXITCODE
           }
 
+      - name: Match every declared JUnit identity
+        shell: pwsh
+        run: ./scripts/check-suite.ps1
+
   frontend:
     name: TypeScript frontend verification
     runs-on: windows-latest
@@ -129,3 +133,53 @@ jobs:
           }
 
           Write-Host "Production assets verified."
+          if ((Get-Content SHA256SUMS).Count -ne 5) { throw 'Asset count mismatch' }
+          foreach ($line in Get-Content SHA256SUMS) {
+            $hash,$file = $line -split '  ',2
+            if ((Get-FileHash "review/upload/$file").Hash -ne $hash) { throw 'Asset hash mismatch' }
+          }
+          git diff --exit-code -- SHA256SUMS
+          if ($LASTEXITCODE) { throw 'Unexpected production bytes' }
+
+  public-demo:
+    name: Public demo and security
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build, capture offline fixtures and exercise restricted verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          docker build -t ef-ci .
+          docker run --detach --name ef-check --memory=512000000 --memory-swap=512000000 --cpus=.1 --pids-limit=96 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=12m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 ef-ci
+          trap 'docker stop ef-check' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:10000/ready
+          node demo/check.mjs
+          node demo/browser-test.mjs
+          docker run --rm --network none --cap-drop ALL -v "$PWD/demo/limits.mjs:/app/demo/limits.mjs:ro" ef-ci node demo/limits.mjs fixtures ef.jar
+          docker save ef-ci -o "$RUNNER_TEMP/image.tar"
+      - name: Scan image, dependencies and source
+        shell: bash
+        run: |
+          set -euo pipefail
+          scan=aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          docker run --rm -v "$RUNNER_TEMP/image.tar:/image.tar:ro" "$scan" image --timeout 15m --input /image.tar --exit-code 1 --severity HIGH,CRITICAL --scanners vuln,secret
+          docker run --rm -v "$PWD:/src:ro" "$scan" fs --exit-code 1 --severity HIGH,CRITICAL --scanners vuln,secret --skip-dirs node_modules /src
+
+  release-check:
+    name: Required release checks
+    if: always()
+    needs: [backend, frontend, public-demo]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require explicit success for every job
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: echo "$RESULTS" | jq -e 'length == 3 and all(.[]; .result == "success")'

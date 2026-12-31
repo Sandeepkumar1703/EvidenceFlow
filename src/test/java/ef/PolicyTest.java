@@ -61,8 +61,10 @@ class PolicyTest {
         Files.writeString(root.resolve("markers.cmd"), String.join("\r\n",
                 "@echo off", "echo timeout-stdout", "echo timeout-stderr 1>&2",
                 "powershell.exe -NoProfile -Command Start-Sleep -Seconds 4", ""));
-        var run = ProcessRun.execute(root,
-                List.of("cmd.exe", "/d", "/c", "markers.cmd"), 1);
+        var command = java.io.File.separatorChar == '\\'
+                ? List.of("cmd.exe", "/d", "/c", "markers.cmd")
+                : List.of("/bin/sh", "-c", "echo timeout-stdout; echo timeout-stderr >&2; exec sleep 4");
+        var run = ProcessRun.execute(root, command, 1);
         assertTrue(run.timedOut());
         assertNull(run.exitCode());
         assertTrue(new String(run.out()).contains("timeout-stdout"));

@@ -270,10 +270,14 @@ class TestMatrixTest {
         Path outside = Files.createDirectory(root.resolve("outside"));
         Files.writeString(outside.resolve("sentinel.txt"), "do not read");
         Path junction = reports.resolve("TEST-Link.xml");
-        var create = new ProcessBuilder("cmd.exe", "/c", "mklink", "/J", junction.toString(), outside.toString())
-                .redirectErrorStream(true).start();
-        String output = new String(create.getInputStream().readAllBytes());
-        assertEquals(0, create.waitFor(), output);
+        if (java.io.File.separatorChar == '\\') {
+            var create = new ProcessBuilder("cmd.exe", "/c", "mklink", "/J", junction.toString(), outside.toString())
+                    .redirectErrorStream(true).start();
+            String output = new String(create.getInputStream().readAllBytes());
+            assertEquals(0, create.waitFor(), output);
+        } else {
+            Files.createSymbolicLink(junction, outside);
+        }
         Exception rejection = assertThrows(Exception.class, () -> Reports.load(reports, false));
         assertTrue(rejection instanceof IOException || rejection instanceof IllegalArgumentException);
         assertEquals("do not read", Files.readString(outside.resolve("sentinel.txt")));

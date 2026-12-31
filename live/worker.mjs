@@ -1,3 +1,4 @@
+import {source} from './fixture.mjs'
 import fs from 'node:fs'
 import {join,resolve,basename} from 'node:path'
 import {spawnSync} from 'node:child_process'
@@ -9,14 +10,6 @@ const template=f=>fs.readFileSync(join(root,'live/template',f))
 const pom=template('pom.xml'), policy=template('ef-suite.json')
 const policy2=Buffer.from(policy.toString().replace('"requirementVersion": "1"','"requirementVersion": "2"'))
 const keys=['above','below','boundary','negative']
-function source(mode){
- return 'package parcel;\nimport org.junit.jupiter.api.*;\npublic class FeeTest {\n'+
- ' int fee(int grams){ if(grams<0) throw new IllegalArgumentException(); return grams'+(mode==='fail'?'<':'<=')+'1000 ? '+(mode==='multiple'?800:500)+' : 800; }\n'+
- ' @Test void above(){ Assertions.assertEquals(800,fee(1001)); }\n'+
- ' @Test void below(){ Assertions.assertEquals(500,fee(999)); }\n'+
- (mode==='skip'?' @Disabled':'')+' @Test void boundary(){ Assertions.assertEquals(500,fee(1000)); }\n'+
- ' @Test void negative(){ Assertions.assertThrows(IllegalArgumentException.class,()->fee(-1)); }\n}\n'
-}
 let dir,store,meta,stage='Preparing',receipt='',lastRun
 const path=f=>join(dir,f)
 const phase=s=>{stage=s;process.send({phase:s})}

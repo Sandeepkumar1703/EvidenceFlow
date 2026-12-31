@@ -1,5 +1,26 @@
 # EvidenceFlow
 
+## Public demo candidate
+
+**Local validation only. No public URL or release approval.** [Release tracker](docs/08-automate/public-demo.md) · [Reviewer procedure](docs/07-ship/human-review.md) · [Publication boundary](docs/07-ship/publication-method.md)
+
+The Docker demo lets a reviewer select a fixed parcel-fee scenario and press **Verify revision**. It launches the real Java verifier against saved test evidence. JUnit runs when the image is built. Each click rechecks Git, policy, report integrity and outcomes. A clean PASS permits this test gate only. A BLOCK explains why the evidence cannot establish a pass. History lives in the open tab and clears on reset or reload.
+
+For a local test with Docker running, use the following commands from the project root. The published port is restricted to loopback. Open http://127.0.0.1:10000 in the browser, then stop the foreground process with Ctrl+C.
+
+~~~sh
+docker build -t evidenceflow:local .
+docker run --rm --cpus=0.1 --memory=512000000 --memory-swap=512000000 --pids-limit=96 --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 evidenceflow:local
+~~~
+
+The [Windows worker](live/README.md) is a separate, locally paired application for fresh Maven runs. The static frontend is historical replay and simulation. Neither is exposed through the Docker demo. Earlier qualification below refers only to the cited commits.
+
+### Test and operate the demo
+
+With the container running, install the locked test dependencies using `npm ci --ignore-scripts --no-audit --no-fund`. From another terminal run `node demo/check.mjs` and then `node demo/browser-test.mjs`. The browser check expects Edge on Windows or Chrome on Linux. Use the exact loopback address above. The service rejects other origins. If a second request is busy, wait until the first check finishes. A timeout grants no decision.
+
+The [release tracker and operator guide](docs/08-automate/public-demo.md) covers the source layout, security checks, local results, Render Free limits, environment, CI requirements, troubleshooting, updates and rollback. The proposed Docker web service uses Singapore, the platform port and the issued HTTPS hostname. No secrets or persistent disk are needed. Publish only the reviewed sanitized history after the documented gates and approvals. A verified URL is still pending.
+
 ## Local qualification at 524acb9
 
 [Current results and submission worksheet](docs/07-ship/qualification.md). All 62 required tests and ten N4 measurements passed. N6/T19 remains unresolved at 11/12. N7 and manual accessibility are pending. Release approval NOT_GRANTED. Earlier results below are historical.
