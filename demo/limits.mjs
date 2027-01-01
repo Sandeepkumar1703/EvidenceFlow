@@ -16,10 +16,11 @@ await once(app.server,'listening')
 const origin='http://127.0.0.1:'+app.server.address().port
 
 try{
-  for(const expected of [504,504,429]){
-    const res=await fetch(origin+'/verify/pass',{
+  for(const [path,expected] of [['/api/review',504],['/verify/pass',504],['/api/review',429]]){
+    const res=await fetch(origin+path,{
       method:'POST',
-      headers:{origin,'X-EvidenceFlow':'verify'}
+      headers:{origin,'X-EvidenceFlow':'verify','Content-Type':'application/json'},
+      body:path==='/api/review'?'{}':undefined
     })
 
     const body=await res.json()

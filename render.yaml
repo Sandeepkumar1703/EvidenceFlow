@@ -4,8 +4,8 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: release/public-demo
+    branch: develop
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /ready
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: "off"

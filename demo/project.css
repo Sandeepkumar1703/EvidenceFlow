@@ -1,0 +1,17 @@
+header .row,nav{flex-wrap:wrap;justify-content:space-between;gap:18px}
+header .row{padding:16px 0;height:auto}
+main{padding:46px 0}h1{font-size:clamp(32px,5vw,54px);line-height:1.1;margin:16px 0}
+h2{font:600 21px/1.4 "Segoe UI",sans-serif;margin:0 0 14px}
+p{max-width:75ch;color:#c4d0dc}details{padding:16px 20px;margin:24px 0}
+summary{cursor:pointer;color:var(--mint)}pre{font:14px/1.6 var(--mono);white-space:pre-wrap}
+.layout{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+.panel,aside section{padding:24px}aside section+section{border-top:1px solid var(--line);margin-top:16px}
+label{display:block;font-weight:600;margin:16px 0}
+input,textarea{display:block;margin-top:6px;width:100%;background:var(--bg);color:inherit;border:1px solid #8192a5;border-radius:7px;font:400 16px/1.5 "Segoe UI",sans-serif;padding:10px}
+textarea{resize:vertical}input::placeholder,textarea::placeholder{color:#9aaabd}
+label+h2{margin-top:30px}button{border:1px solid #8296a8;font-size:14px;margin:8px 0;padding:12px}
+#submit{width:100%;justify-content:center}button:disabled{cursor:wait}
+#notice,#github{font-size:15px}#result{margin:16px 0}
+#result strong{color:var(--mint);font:600 18px/1.5 var(--mono)}
+#reviews button{width:100%;display:block}#reviews,#names,#result,pre{overflow-wrap:anywhere}
+@media(max-width:780px){.layout{display:block}aside{margin-top:16px}nav{gap:12px}main{padding-top:24px}.panel,aside section{padding:16px}}

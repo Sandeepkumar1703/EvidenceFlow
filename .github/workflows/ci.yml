@@ -199,6 +199,7 @@ jobs:
           fi
           node demo/check.mjs
           node demo/browser-test.mjs
+          node demo/project-test.mjs
           docker run --rm --network none --cap-drop ALL -v "$PWD/demo/limits.mjs:/app/demo/limits.mjs:ro" ef-ci node demo/limits.mjs fixtures ef.jar
           docker save ef-ci -o "$RUNNER_TEMP/image.tar"
       - name: Scan image, dependencies and source

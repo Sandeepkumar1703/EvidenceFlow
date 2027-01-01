@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify My Project · EvidenceFlow</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/project.css">
+<script type="module" src="/project.js"></script></head>
+<body><a class="skip" href="#project">Skip to project</a>
+<header><div class="wrap row"><a class="brand" href="/project"><img src="/mark.svg" alt="" width="30" height="30">EvidenceFlow</a>
+<nav aria-label="Workspace"><a href="#dashboard">Dashboard</a><a href="#projects">My Projects</a><a href="#history">History</a><a href="#reports">Reports</a><a href="/">Try Demo</a></nav></div></header>
+<main class="wrap" id="dashboard">
+<div class="eyebrow">JAVA &nbsp; / &nbsp; JUNIT &nbsp; / &nbsp; TEMPORARY SESSION</div>
+<h1>Verify <em>My Project</em></h1>
+<p>Check a Maven test run against a specific commit. An upload can show consistency, but cannot establish who ran the tests. The release gate stays blocked.</p>
+<details><summary>How it works · Generate evidence</summary>
+<p>Use a clean checkout of a public GitHub project with Java, Maven, Git and Node.js. Save <a href="/generate.mjs" download="generate.mjs">the generator</a> outside the project. Run these commands from the project root in Bash, replacing the example URL and generator path.</p>
+<pre>sha=$(git rev-parse HEAD)
+branch=$(git branch --show-current)
+status=0
+mvn -B clean test || status=$?
+node ../generate.mjs https://github.com/OWNER/REPO "$branch" "$sha" "$status"</pre>
+<p>Select target/evidence.json and the TEST-*.xml files in target/surefire-reports. List every test as classname#name. Plain methods and indexed String invocations are supported. No optional tests. Use a fresh run for each revision.</p></details>
+<div class="layout"><form id="review" class="panel" autocomplete="off">
+<h2>01 &nbsp; Project and revision</h2>
+<label>Project name<input id="project" required maxlength="80" placeholder="Order service"></label>
+<label>Public GitHub repository<input id="repo" type="url" required maxlength="160" placeholder="https://github.com/owner/repo"></label>
+<label>Branch<input id="branch" required maxlength="128" placeholder="main"></label>
+<label>Target commit SHA<input id="target" required pattern="[a-f0-9]{40}" minlength="40" maxlength="40" placeholder="40 lowercase hexadecimal characters"></label>
+<button type="button" id="lookup">Compare with GitHub branch tip</button>
+<p id="github" role="status">Optional. Sends only the repository and branch to GitHub from this browser.</p>
+<label>Required tests · one per line<textarea id="required" rows="4" required maxlength="25700" placeholder="shop.OrderTest#acceptsOrder"></textarea></label>
+<h2>02 &nbsp; Evidence upload</h2>
+<p>Only upload shareable files. XML may contain secrets, paths, logs or personal data. The service processes files in memory.</p>
+<label>Manifest · JSON, up to 16 KiB<input id="manifest" type="file" required accept=".json"></label>
+<label>Surefire reports · 1–16 XML files, 256 KiB each, 512 KiB total<input id="xml" type="file" multiple required accept=".xml"></label>
+<button class="btn primary" id="submit" type="submit">Verify evidence</button>
+<p id="notice" role="status"></p></form>
+<aside><section class="panel" id="reports"><h2 tabindex="-1" id="heading">Verification results</h2>
+<div id="result">No report yet. Select evidence and run verification.</div>
+<a id="save" hidden download="evidence-review.json">Download JSON report</a></section>
+<section id="projects"><h2>My Projects</h2><p id="names">No projects reviewed in this tab.</p></section>
+<section id="history"><h2>History &amp; reports</h2><p>Last ten reviews in memory. Reload or clear to remove them.</p>
+<div id="reviews"></div><button id="clear" type="button">Clear session</button></section></aside></div>
+</main></body></html>

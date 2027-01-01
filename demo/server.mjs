@@ -48,7 +48,8 @@ function project(key,meta,x,exit){
 
 export function createDemo({root=resolve('fixtures'),jar=resolve('ef.jar'),origin,timeout=60000,limit=30}){
   const files=new Map([['/','demo/index.html'],['/app.js','demo/app.js'],['/demo.css','demo/demo.css'],
-    ['/style.css','frontend/style.css'],['/mark.svg','frontend/mark.svg']].map(([uri,path])=>[uri,readFileSync(path)]))
+    ['/project','demo/project.html'],['/project.js','demo/project.js'],['/project.css','demo/project.css'],
+    ['/generate.mjs','demo/generate.mjs'],['/style.css','frontend/style.css'],['/mark.svg','frontend/mark.svg']].map(([uri,path])=>[uri,readFileSync(path)]))
   const fixtures=new Map(Object.keys(scenarios).map(k=>['/verify/'+k,
     {key:k,meta:JSON.parse(readFileSync(join(root,k+'.json'),'utf8'))}]))
   accessSync(jar,constants.R_OK)
@@ -57,29 +58,38 @@ export function createDemo({root=resolve('fixtures'),jar=resolve('ef.jar'),origi
     accessSync(join(root,key,'.evidenceflow/lock'),constants.W_OK)
   }
   let busy=false,closing=false,tokens=limit,last=performance.now(),active
-  const server=http.createServer({maxHeaderSize:8192,requestTimeout:7000,headersTimeout:5000},(req,res)=>{
+  const server=http.createServer({maxHeaderSize:8192,requestTimeout:7000,headersTimeout:5000},async(req,res)=>{
+    const url=req.url
+    const upload=url==='/api/review' && req.method==='POST'
     const reply=(status,body,type='application/json')=>{
       if(res.destroyed)return
       const data=Buffer.isBuffer(body)?body:Buffer.from(JSON.stringify(body))
       res.writeHead(status,{'Content-Type':type,'Content-Length':data.length,'Cache-Control':'no-store',
         'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
         'Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()',
-        'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"})
+        'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'"+
+          (url==='/project'?' https://api.github.com':'')+"; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"})
       res.end(data)
     }
     const deny=(n,error)=>{if(n!==429&&n!==404)log({event:'refused',status:n});reply(n,{error})}
     if(closing)return reply(503,{error:'Stopping'})
-    if(req.headers['transfer-encoding']||!['0',undefined].includes(req.headers['content-length'])){
+    const length=Number(req.headers['content-length'])
+    if(req.headers['transfer-encoding']||(!upload&&!['0',undefined].includes(req.headers['content-length']))){
       res.shouldKeepAlive=false
       return deny(413,'No body accepted')
     }
-    const url=req.url
+    if(upload){
+      res.shouldKeepAlive=false
+      if(!Number.isSafeInteger(length)||length<2||length>1048576)return deny(413,'Send 2 bytes to 1 MiB of JSON.')
+      if(req.headers['content-type']!=='application/json'||req.headers['content-encoding'])return deny(415,'Expected uncompressed JSON.')
+    }
     if(req.method==='GET'||req.method==='HEAD'){
       if(url==='/health'||url==='/ready')return reply(200,{status:'ready'})
-      if(files.has(url))return reply(200,files.get(url),url==='/'?'text/html; charset=utf-8':
+      if(files.has(url))return reply(200,files.get(url),url==='/'||url==='/project'?'text/html; charset=utf-8':
+        url==='/generate.mjs'?'text/plain; charset=utf-8':
         url.endsWith('.js')?'text/javascript':url.endsWith('.svg')?'image/svg+xml':'text/css')
     }
-    if(req.method!=='POST'||!fixtures.has(url))return deny(404,'Unknown operation')
+    if(!upload&&(req.method!=='POST'||!fixtures.has(url)))return deny(404,'Unknown operation')
     const allowed=origin||'http://127.0.0.1:'+server.address().port
     if(req.headers.host!==new URL(allowed).host||req.headers.origin!==allowed||
        req.headers['x-evidenceflow']!=='verify'||(req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin'))
@@ -91,18 +101,42 @@ export function createDemo({root=resolve('fixtures'),jar=resolve('ef.jar'),origi
     if(busy)return deny(409,'Verifier busy. Try again shortly.')
     tokens--
     busy=true
-    const {key,meta}=fixtures.get(url)
+    let input
+    if(upload){
+      const abort=()=>req.destroy()
+      active=abort
+      const deadline=setTimeout(abort,7000)
+      try{
+        input=Buffer.alloc(length)
+        let offset=0
+        for await(const chunk of req)offset+=chunk.copy(input,offset)
+        if(offset!==length||closing||res.destroyed)throw Error()
+      }catch{
+        busy=false
+        return deny(400,'Upload interrupted.')
+      }finally{clearTimeout(deadline);active=null}
+    }
+    const {key,meta}=fixtures.get(url)??{}
     const started=performance.now()
     let expired=false
     const child=execFile('java',['-Xmx128m','-XX:ActiveProcessorCount=1','-XX:+UseSerialGC','-XX:TieredStopAtLevel=1',
-      '-XX:-UsePerfData','-jar',jar,'verify','--json'],
-      {cwd:join(root,key),encoding:'utf8',maxBuffer:65536,windowsHide:true,detached:process.platform!=='win32'},
+      '-XX:-UsePerfData',...(upload?['-cp',jar,'ef.Upload']:['-jar',jar,'verify','--json'])],
+      {cwd:upload?undefined:join(root,key),encoding:'utf8',maxBuffer:131072,windowsHide:true,detached:process.platform!=='win32'},
       (err,out)=>{
         clearTimeout(timer)
         active=null
         busy=false
         try{
-          if(expired||closing||err&&err.code!==1)throw Error()
+          if(expired||closing)throw Error()
+          if(upload){
+            if(err?.code===2)return deny(422,'Invalid project fields, manifest or Surefire XML. Check names, counts and supported format.')
+            if(err)throw Error()
+            const result=JSON.parse(out)
+            assert.equal(result.gate,'BLOCK')
+            assert.equal(result.provenance,'UNAUTHENTICATED_UPLOAD')
+            return reply(200,{...result,reviewedAt:new Date().toISOString()})
+          }
+          if(err&&err.code!==1)throw Error()
           const decision=project(key,meta,JSON.parse(out),err?.code??0)
           log({event:'verified',key,ms:Math.round(performance.now()-started),verdict:decision.verdict})
           reply(200,decision)
@@ -117,6 +151,10 @@ export function createDemo({root=resolve('fixtures'),jar=resolve('ef.jar'),origi
       }catch(e){if(e.code!=='ESRCH'){closing=true;log({event:'cleanup_uncertain'})}}
     }
     const timer=setTimeout(active,timeout)
+    if(upload){
+      child.stdin.on('error',()=>{}) // Exit status and complete JSON are checked above.
+      child.stdin.end(input)
+    }
   })
   server.maxConnections=48
   server.maxRequestsPerSocket=60

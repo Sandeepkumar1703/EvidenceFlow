@@ -1,8 +1,12 @@
 # EvidenceFlow
 
+## Verify My Project
+
+Open **Verify My Project** from the Docker homepage to review a Java project's own Surefire XML and revision manifest. Read the [upload guide and Actions example](docs/08-automate/project-review.md) before sharing any data. The server runs the Java evidence checks in memory. Even a consistent upload stays blocked for release because the caller controls the evidence. The nine synthetic scenarios remain available under **Try Demo**.
+
 ## Public demo candidate
 
-**Local validation only. No public URL or release approval.** [Release tracker](docs/08-automate/public-demo.md) · [Reviewer procedure](docs/07-ship/human-review.md) · [Publication boundary](docs/07-ship/publication-method.md)
+**Project uploads are under local validation. No release approval.** [Release tracker](docs/08-automate/public-demo.md) · [Reviewer procedure](docs/07-ship/human-review.md) · [Publication boundary](docs/07-ship/publication-method.md)
 
 The Docker demo lets a reviewer select a fixed parcel-fee scenario and press **Verify revision**. It launches the real Java verifier against saved test evidence. JUnit runs when the image is built. Each click rechecks Git, policy, report integrity and outcomes. A clean PASS permits this test gate only. A BLOCK explains why the evidence cannot establish a pass. History lives in the open tab and clears on reset or reload.
 

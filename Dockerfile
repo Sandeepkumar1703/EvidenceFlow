@@ -47,6 +47,7 @@ COPY --from=build /opt/maven/bin/m2.conf /opt/maven/bin/
 COPY --from=build /app/target/ef.jar ./
 COPY --from=build /app/fixtures fixtures
 COPY demo/server.mjs demo/scenarios.mjs demo/index.html demo/app.js demo/demo.css demo/
+COPY demo/project.html demo/project.js demo/project.css demo/generate.mjs demo/
 COPY frontend/mark.svg frontend/style.css frontend/
 COPY LICENSE NOTICE ./
 RUN mkdir -p /opt/cache/repository && \

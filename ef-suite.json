@@ -65,7 +65,11 @@
       "ef.TestMatrixTest#t13ExportIsAllowlistedAndOverwriteIsRefused",
       "ef.TestMatrixTest#t15NonzeroGreenReportIsRunnerFailureAndAssertionIsTestFailure",
       "ef.TestMatrixTest#t16RepeatedEvaluationHasStableDecisionAndPrecedence",
-      "ef.TestMatrixTest#t17ReviewMustMatchTheExactExportTupleAndNeverApprovesRelease"
+      "ef.TestMatrixTest#t17ReviewMustMatchTheExactExportTupleAndNeverApprovesRelease",
+      "ef.UploadTest#consistentIsNeverTrusted",
+      "ef.UploadTest#incompleteOrFailed",
+      "ef.UploadTest#inventoryConflicts",
+      "ef.UploadTest#rejectUnsafe"
     ],
     "optional": [],
     "optionalPolicy": "none"

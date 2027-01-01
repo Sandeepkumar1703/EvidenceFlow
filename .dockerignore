@@ -23,6 +23,10 @@
 !demo/
 !demo/seed.mjs
 !demo/server.mjs
+!demo/project.html
+!demo/project.js
+!demo/project.css
+!demo/generate.mjs
 !demo/index.html
 !demo/app.js
 !demo/demo.css
