@@ -1,4 +1,6 @@
-# EvidenceFlow
+# VeriGate
+
+**Software Release Assurance Platform**
 
 ## Verify My Project
 
@@ -13,8 +15,8 @@ The Docker demo lets a reviewer select a fixed parcel-fee scenario and press **V
 For a local test with Docker running, use the following commands from the project root. The published port is restricted to loopback. Open http://127.0.0.1:10000 in the browser, then stop the foreground process with Ctrl+C.
 
 ~~~sh
-docker build -t evidenceflow:local .
-docker run --rm --cpus=0.1 --memory=512000000 --memory-swap=512000000 --pids-limit=96 --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 evidenceflow:local
+docker build -t verigate:local .
+docker run --rm --cpus=0.1 --memory=512000000 --memory-swap=512000000 --pids-limit=96 --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 verigate:local
 ~~~
 
 The [Windows worker](live/README.md) is a separate, locally paired application for fresh Maven runs. The static frontend is historical replay and simulation. Neither is exposed through the Docker demo. Earlier qualification below refers only to the cited commits.
@@ -32,7 +34,7 @@ The [release tracker and operator guide](docs/08-automate/public-demo.md) covers
 
 **Revision-bound test evidence. Verifiable release decisions.**
 
-EvidenceFlow is a local-first developer tool that determines whether
+VeriGate is a local-first developer tool that determines whether
 test evidence genuinely supports the exact Git revision being reviewed.
 
 Built for the GeeksforGeeks Build with Codex challenge.
@@ -51,13 +53,13 @@ source revision is ready for release.
 Reports can be stale, incomplete, modified, associated with another
 commit, or generated before subsequent source changes.
 
-EvidenceFlow addresses this gap by binding test evidence to the
+VeriGate addresses this gap by binding test evidence to the
 revision, working-tree state, declared test policy and recorded
 execution results.
 
 ## The solution
 
-EvidenceFlow combines a Java verification engine with a TypeScript
+VeriGate combines a Java verification engine with a TypeScript
 interface and a controlled local execution service.
 
 It provides deterministic test-gate decisions without treating
@@ -255,7 +257,7 @@ The project remains a local release candidate.
 
 ## Development lifecycle
 
-EvidenceFlow follows eight development stages:
+VeriGate follows eight development stages:
 
 Understand, Plan, Build, Test, Review, Document, Ship and Automate.
 
@@ -279,7 +281,7 @@ from current verified results.
 
 ## License
 
-Original EvidenceFlow code and documentation are licensed
+Original EvidenceFlow code and documentation, now maintained as VeriGate, are licensed
 under the [Apache License 2.0](LICENSE).
 
 Third-party components retain their own terms. See the

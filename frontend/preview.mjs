@@ -1,4 +1,4 @@
-﻿import {createServer} from 'node:http'
+import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 const config=JSON.parse(readFileSync('vercel.json','utf8').replace(/^\uFEFF/,''))
@@ -16,6 +16,6 @@ if(import.meta.url===pathToFileURL(process.argv[1]).href){
    console.log('Port 4173 is in use. Choosing a free local port.')
    server.listen(0,'127.0.0.1')
  })
- server.on('listening',()=>console.log('EvidenceFlow on http://127.0.0.1:'+server.address().port+'  (Ctrl+C to stop)'))
+ server.on('listening',()=>console.log('VeriGate on http://127.0.0.1:'+server.address().port+'  (Ctrl+C to stop)'))
  server.listen(4173,'127.0.0.1')
 }

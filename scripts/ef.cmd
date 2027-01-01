@@ -1,2 +1,3 @@
 @echo off
-"%JAVA_HOME%\bin\java.exe" -Xmx256m -jar "%~dp0..\target\ef.jar" %*
+call "%~dp0verigate.cmd" %*
+exit /b %errorlevel%

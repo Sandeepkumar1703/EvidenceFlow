@@ -43,7 +43,7 @@ el('check').onsubmit=async e=>{
   run.disabled=pick.disabled=el('reset').disabled=true
   status.textContent='Checking Git and test evidence. This can take up to a minute…'
   try{
-    const res=await fetch('/verify/'+key,{method:'POST',headers:{'X-EvidenceFlow':'verify'},signal:AbortSignal.timeout(70000)})
+    const res=await fetch('/verify/'+key,{method:'POST',headers:{'X-VeriGate':'verify'},signal:AbortSignal.timeout(70000)})
     const data=await res.json()
     if(!res.ok){status.textContent=(data.error||'Unavailable')+' No decision.';return}
     if(data.key!==key||!['ALLOW','BLOCK'].includes(data.gate))throw Error()

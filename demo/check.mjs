@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {scenarios} from './scenarios.mjs'
 const origin='http://127.0.0.1:'+Number(process.argv[2]||10000)
-const headers={Origin:origin,'X-EvidenceFlow':'verify'}
+const headers={Origin:origin,'X-VeriGate':'verify'}
 const post=(k,h=headers,body)=>fetch(origin+'/verify/'+k,{method:'POST',headers:h,body})
 for(const path of ['/','/app.js','/style.css','/demo.css','/mark.svg','/health','/ready']){
   const r=await fetch(origin+path)
@@ -12,7 +12,7 @@ for(const path of ['/','/app.js','/style.css','/demo.css','/mark.svg','/health',
   assert.equal(r.headers.get('set-cookie'),null)
   assert.ok((await r.text()).length)
 }
-for(const path of ['/.git/config','/fixtures/pass/.git/config','/api/status','/history','/verify/pass','/ef.jar','/live/server.mjs','/app.js?bad']){
+for(const path of ['/.git/config','/fixtures/pass/.git/config','/api/status','/history','/verify/pass','/verigate.jar','/live/server.mjs','/app.js?bad']){
   assert.equal((await fetch(origin+path)).status,404,path)
 }
 for(const key of ['run','pass?repo=x','pass%00','%2e%2e%2fprivate','pass;bad','__proto__','pass/'])assert.equal((await post(key)).status,404)

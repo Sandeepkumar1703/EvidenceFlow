@@ -1,4 +1,4 @@
-﻿import {createServer} from 'node:http'
+import {createServer} from 'node:http'
 import fs from 'node:fs'
 import {join,resolve} from 'node:path'
 import {fork,execFile} from 'node:child_process'
@@ -148,7 +148,7 @@ export async function start({base=join(root,'private/live'),port=4175,audit=fals
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
  const service=await start()
- console.log('EvidenceFlow live '+service.origin+'/')
+ console.log('VeriGate live '+service.origin+'/')
  console.log('Approve the browser code with live-approve.cmd CODE in this project. Use live-stop.cmd to stop.')
  process.on('SIGINT',service.close);process.on('SIGTERM',service.close)
 }

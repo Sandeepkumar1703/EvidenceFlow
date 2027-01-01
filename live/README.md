@@ -1,4 +1,4 @@
-# EvidenceFlow controlled local application
+# VeriGate controlled local application
 
 The live application connects the browser interface to the
 verified Java CLI through a controlled Windows loopback service.
@@ -123,7 +123,7 @@ Run the separate timeout regression with node live/timeout-test.mjs. If cleanup 
 ## Start and stop
 
 After service-start authorization, open PowerShell in the
-EvidenceFlow project directory.
+VeriGate project directory.
 
 ```powershell
 .\live.cmd

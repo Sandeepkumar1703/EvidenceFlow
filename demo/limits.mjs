@@ -19,7 +19,7 @@ try{
   for(const [path,expected] of [['/api/review',504],['/verify/pass',504],['/api/review',429]]){
     const res=await fetch(origin+path,{
       method:'POST',
-      headers:{origin,'X-EvidenceFlow':'verify','Content-Type':'application/json'},
+      headers:{origin,'X-VeriGate':'verify','Content-Type':'application/json'},
       body:path==='/api/review'?'{}':undefined
     })
 

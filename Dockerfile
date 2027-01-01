@@ -38,13 +38,13 @@ COPY demo/seed.mjs demo/scenarios.mjs demo/
 RUN --mount=type=cache,target=/opt/cache/repository mkdir -p live/template/src/test/java/parcel && \
     node --input-type=module -e "import {source} from './live/fixture.mjs';process.stdout.write(source('pass'))" >live/template/src/test/java/parcel/FeeTest.java && \
     /opt/maven/bin/mvn -B -ntp -Dmaven.repo.local=/opt/cache/repository -f live/template/pom.xml test
-RUN --mount=type=cache,target=/opt/cache/repository --network=none node demo/seed.mjs /app/fixtures /app/target/ef.jar
+RUN --mount=type=cache,target=/opt/cache/repository --network=none node demo/seed.mjs /app/fixtures /app/target/verigate.jar
 
 FROM base AS runtime
 COPY --from=build /opt/maven/lib/maven-core-3.10.3.jar /opt/maven/lib/
 COPY --from=build /opt/maven/boot/plexus-classworlds-*.jar /opt/maven/boot/
 COPY --from=build /opt/maven/bin/m2.conf /opt/maven/bin/
-COPY --from=build /app/target/ef.jar ./
+COPY --from=build /app/target/verigate.jar ./
 COPY --from=build /app/fixtures fixtures
 COPY demo/server.mjs demo/scenarios.mjs demo/index.html demo/app.js demo/demo.css demo/
 COPY demo/project.html demo/project.js demo/project.css demo/generate.mjs demo/

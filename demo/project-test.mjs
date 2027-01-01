@@ -10,7 +10,7 @@ const xml=Buffer.from('<testsuite tests="1" failures="0" errors="0" skipped="0">
 const name='TEST-OrderTest.xml'
 const manifest=Buffer.from(JSON.stringify({version:1,repository,branch,commit:target,exit:0,
   reports:[{path:'reports/'+name,bytes:xml.length,sha256:createHash('sha256').update(xml).digest('hex')}]}))
-const headers={Origin:origin,'X-EvidenceFlow':'verify','Content-Type':'application/json'}
+const headers={Origin:origin,'X-VeriGate':'verify','Content-Type':'application/json'}
 const send=(body,h=headers)=>fetch(origin+'/api/review',{method:'POST',headers:h,body})
 assert.equal((await send('x'.repeat(1048577))).status,413)
 assert.equal((await send('{}',{...headers,Origin:'https://example.invalid'})).status,403)
@@ -42,11 +42,51 @@ try{
   await page.focus('#submit')
   await page.keyboard.press('Enter')
   await page.waitForFunction(()=>document.querySelector('#notice').textContent.startsWith('Review complete'),null,{timeout:75000})
-  assert.match(await page.innerText('#result'),/CONSISTENT .* BLOCK/)
+  assert.equal(await page.locator('#result .verdict').innerText(),'CONSISTENT')
+  assert.equal(await page.locator('#result .gate').innerText(),'BLOCK')
+
+  const resultText=await page.innerText('#result')
+  const expectedMetrics={
+    Required:1,
+    Observed:1,
+    Executed:1,
+    Passed:1,
+    Failed:0,
+    Errors:0,
+    Skipped:0,
+    Missing:0,
+    Undeclared:0
+  }
+
+  for(const [label,count] of Object.entries(expectedMetrics)){
+    assert.match(
+      resultText,
+      new RegExp('(?:^|\\n)'+label+'\\s*\\n'+count+'(?:\\n|$)'),
+      'Incorrect dashboard metric: '+label
+    )
+  }
+
+  assert.ok(resultText.includes('Required execution coverage: 100.00%'))
+  assert.ok(resultText.includes('Independent execution proof is still required.'))
   const download=page.waitForEvent('download')
   await page.click('#save')
   const report=JSON.parse(readFileSync(await (await download).path()))
   assert.equal(report.gate,'BLOCK')
+  assert.equal(report.verdict,'CONSISTENT')
+  assert.deepEqual(report.summary,{
+    required:1,
+    observed:1,
+    executed:1,
+    passed:1,
+    failed:0,
+    errors:0,
+    skipped:0,
+    missing:0,
+    undeclared:0,
+    requiredExecuted:1,
+    requiredSkipped:0,
+    coverageBasisPoints:10000
+  })
   assert.equal(report.provenance,'UNAUTHENTICATED_UPLOAD')
   assert.equal(report.target,target)
   assert.equal(report.files,undefined)

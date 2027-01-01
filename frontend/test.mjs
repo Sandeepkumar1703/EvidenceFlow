@@ -1,4 +1,4 @@
-﻿import {chromium} from 'playwright-core'
+import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {server} from './preview.mjs'
 import {writeFileSync,readFileSync} from 'node:fs'
@@ -90,7 +90,7 @@ try{
  await local.getByRole('button',{name:'MISSING'}).click({timeout:5000})
  assert.match(await local.locator('.gate').innerText(),/BLOCK/)
  await local.close()
- for(const path of ['/private','/.env','/.git/config','/package.json','/app.ts','/backend/target/ef.jar','/backend/pom.xml'])assert.equal((await fetch(url+path)).status,404)
+ for(const path of ['/private','/.env','/.git/config','/package.json','/app.ts','/backend/target/verigate.jar','/backend/pom.xml'])assert.equal((await fetch(url+path)).status,404)
  console.log(JSON.stringify({errors,issues}))
  assert.deepEqual(errors,[]);assert.deepEqual(issues,[])
  console.log('All checks passed')

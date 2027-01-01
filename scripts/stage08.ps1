@@ -45,22 +45,22 @@ try {
   if ($Task -in @('verify','package','all')) {
     $goal=if ($Task -eq 'package') {'package'} else {'verify'}
     Invoke-Checked "$maven/bin/mvn.cmd" @('-o','-B',$goal)
-    & "$PSScriptRoot/check-notices.ps1" -Jar target/ef.jar -Repository "$cache/repository"
+    & "$PSScriptRoot/check-notices.ps1" -Jar target/verigate.jar -Repository "$cache/repository"
     Test-ReleaseBlockers
     Write-Output 'Release withheld. N6/T19 unresolved, N7 pending.'
   }
   if ($Task -in @('links','verify','all')) { Test-Links }
   if ($Task -in @('package','all')) {
-    $hash=(Get-FileHash target/ef.jar).Hash
+    $hash=(Get-FileHash target/verigate.jar).Hash
     $dir="target/candidate-$hash"
     if (!(Test-Path -LiteralPath $dir)) {
       $null=New-Item -ItemType Directory -Path $dir
-      [IO.File]::Copy("$root/target/ef.jar","$root/$dir/ef-0.1.0.jar")
-      Set-Content -LiteralPath "$dir/ef-0.1.0.jar.sha256" -Value "$hash  ef-0.1.0.jar" -Encoding ascii
+      [IO.File]::Copy("$root/target/verigate.jar","$root/$dir/verigate-0.1.0.jar")
+      Set-Content -LiteralPath "$dir/verigate-0.1.0.jar.sha256" -Value "$hash  verigate-0.1.0.jar" -Encoding ascii
     }
     if ((Get-Item -Force $dir).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Redirected candidate'}
-    if ((Get-FileHash "$dir/ef-0.1.0.jar").Hash -ne $hash -or
-        (Get-Content -Raw "$dir/ef-0.1.0.jar.sha256").Trim() -cne "$hash  ef-0.1.0.jar") { throw 'Candidate mismatch' }
+    if ((Get-FileHash "$dir/verigate-0.1.0.jar").Hash -ne $hash -or
+        (Get-Content -Raw "$dir/verigate-0.1.0.jar.sha256").Trim() -cne "$hash  verigate-0.1.0.jar") { throw 'Candidate mismatch' }
     "PACKAGE_SHA256=$hash"
   }
   if ($Task -eq 'pack') {

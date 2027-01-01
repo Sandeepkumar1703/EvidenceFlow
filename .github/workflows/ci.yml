@@ -31,7 +31,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
 
-          $env:MAVEN_USER_HOME = Join-Path $env:RUNNER_TEMP 'evidenceflow-maven'
+          $env:MAVEN_USER_HOME = Join-Path $env:RUNNER_TEMP 'verigate-maven'
 
           New-Item -ItemType Directory -Force `
             -Path "$env:MAVEN_USER_HOME/repository" | Out-Null
@@ -157,8 +157,8 @@ jobs:
         run: |
           set -euo pipefail
           npm ci --ignore-scripts --no-audit --no-fund
-          docker build -t ef-ci .
-          docker run --detach --name ef-check --memory=512000000 --memory-swap=512000000 --cpus=.1 --pids-limit=96 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=12m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 ef-ci
+          docker build -t verigate-ci .
+          docker run --detach --name ef-check --memory=512000000 --memory-swap=512000000 --cpus=.1 --pids-limit=96 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=12m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 verigate-ci
           cleanup() {
             rc=$?
             if [ "$rc" -ne 0 ]; then
@@ -166,12 +166,12 @@ jobs:
               docker inspect --format '{{json .State}}' ef-check || true
               docker logs --tail 100 ef-check || true
             fi
-            docker rm -f ef-check >/dev/null 2>&1 || true
+            docker rm -f ef-check verigate-production-check >/dev/null 2>&1 || true
             exit "$rc"
           }
           trap cleanup EXIT
 
-          echo "Waiting for EvidenceFlow readiness..."
+          echo "Waiting for VeriGate readiness..."
           ready=0
 
           for attempt in $(seq 1 60); do
@@ -180,7 +180,7 @@ jobs:
               http://127.0.0.1:10000/ready; then
               ready=1
               echo
-              echo "EvidenceFlow is ready."
+              echo "VeriGate is ready."
               break
             fi
 
@@ -194,14 +194,57 @@ jobs:
           done
 
           if [ "$ready" -ne 1 ]; then
-            echo "EvidenceFlow readiness check failed."
+            echo "VeriGate readiness check failed."
             exit 1
           fi
           node demo/check.mjs
           node demo/browser-test.mjs
           node demo/project-test.mjs
-          docker run --rm --network none --cap-drop ALL -v "$PWD/demo/limits.mjs:/app/demo/limits.mjs:ro" ef-ci node demo/limits.mjs fixtures ef.jar
-          docker save ef-ci -o "$RUNNER_TEMP/image.tar"
+          docker run --rm --network none --cap-drop ALL -v "$PWD/demo/limits.mjs:/app/demo/limits.mjs:ro" verigate-ci node demo/limits.mjs fixtures verigate.jar
+          echo "Testing production environment..."
+
+          docker run --detach \
+            --name verigate-production-check \
+            --memory=512000000 \
+            --memory-swap=512000000 \
+            --cpus=.1 \
+            --pids-limit=96 \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=12m \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            -e APP_ENV=production \
+            -e PORT=10001 \
+            -p 127.0.0.1:10001:10001 \
+            verigate-ci
+
+          production_ready=0
+
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --show-error \
+              --connect-timeout 2 --max-time 5 \
+              http://127.0.0.1:10001/ready; then
+              production_ready=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$production_ready" -ne 1 ]; then
+            docker logs verigate-production-check
+            exit 1
+          fi
+
+          node demo/project-test.mjs 10001
+
+          for route in /app.js /demo.css /.git/config /verigate.jar /.env; do
+            code=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:10001$route")
+            test "$code" = "404"
+          done
+
+          echo "Production isolation checks passed."
+          docker rm -f verigate-production-check
+
+          docker save verigate-ci -o "$RUNNER_TEMP/image.tar"
       - name: Scan image, dependencies and source
         shell: bash
         run: |

@@ -1,4 +1,4 @@
-﻿*{box-sizing:border-box}
+*{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#090d12;--line:#25303a;--mint:#57e8bc;--muted:#a6b3c1;--card:#10161e;--mono:Consolas,"Courier New",monospace}
 body{margin:0;background:var(--bg);color:#f2f6fa;font:16px/1.55 "Segoe UI",Arial,sans-serif}
 .wrap{width:min(1152px,90%);margin:auto}
@@ -91,3 +91,77 @@ footer{padding:28px 0}
 .commit,.commit>div{min-width:0;overflow-wrap:anywhere}
 .commit svg{flex-shrink:0}
 .event:focus-visible,summary:focus-visible{outline-offset:-4px}
+
+
+/* VeriGate brand identity */
+
+header .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    max-width: 100%;
+    text-decoration: none;
+}
+
+header .brand img {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+}
+
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 3px;
+}
+
+.brand-name {
+    color: #f2f6fa;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.7px;
+}
+
+.brand-subtitle {
+    color: #aebdcb;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.1px;
+    overflow-wrap: anywhere;
+}
+
+header .brand:hover {
+    text-decoration: none;
+}
+
+@media (max-width: 660px) {
+    .brand-name {
+        font-size: 22px;
+    }
+
+    .brand-subtitle {
+        font-size: 10px;
+    }
+
+    header .brand img {
+        width: 30px;
+        height: 30px;
+    }
+
+    header .row {
+        height: auto;
+        gap: 12px;
+    }
+}
+
+@media (forced-colors: active) {
+    .brand-name,
+    .brand-subtitle {
+        color: LinkText;
+    }
+}

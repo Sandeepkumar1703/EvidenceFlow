@@ -121,7 +121,7 @@ function project(key, meta, x, exit) {
 // Shared application server
 export function createDemo({
   root = resolve('fixtures'),
-  jar = resolve('ef.jar'),
+  jar = resolve('verigate.jar'),
   origin,
   timeout = 60000,
   limit = 30,
@@ -391,7 +391,7 @@ export function createDemo({
       if (
         req.headers.host !== new URL(allowed).host ||
         req.headers.origin !== allowed ||
-        req.headers['x-evidenceflow'] !== 'verify' ||
+        req.headers['x-verigate'] !== 'verify' ||
         (
           req.headers['sec-fetch-site'] &&
           req.headers['sec-fetch-site'] !==
@@ -502,7 +502,7 @@ export function createDemo({
 
           ...(
             upload
-              ? ['-cp', jar, 'ef.Upload']
+              ? ['-cp', jar, 'verigate.Upload']
               : ['-jar', jar, 'verify', '--json']
           )
         ],

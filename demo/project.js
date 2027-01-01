@@ -716,7 +716,7 @@ form.onsubmit = async event => {
 
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-EvidenceFlow': 'verify'
+                    'X-VeriGate': 'verify'
                 },
 
                 signal: AbortSignal.any([
