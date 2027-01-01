@@ -43,6 +43,7 @@ public final class Upload {
             String tested,
             String manifestSha256,
             List<String> required,
+            List<String> observed,
             String verdict,
             String gate,
             String provenance,
@@ -98,6 +99,7 @@ public final class Upload {
         // Counts remain unavailable until evidence
         // integrity and report parsing succeed.
         var summary = UploadSummary.unavailable(required);
+        List<String> observed = null;
 
         // Decode and validate the evidence manifest.
         byte[] manifest =
@@ -246,6 +248,9 @@ public final class Upload {
                     required,
                     results
             );
+            observed = java.util.stream.Stream.concat(
+                    results.executed().stream(), results.skipped().stream()
+            ).sorted().toList();
 
             // Uploaded evidence has no optional test policy.
             d.outcomes(
@@ -289,6 +294,7 @@ public final class Upload {
                 claim.commit,
                 sha(manifest),
                 required,
+                observed,
                 d.primary() == PASS
                         ? "CONSISTENT"
                         : d.primary().name(),

@@ -11,7 +11,14 @@
 !third-party/
 !third-party/**
 !src/
-!src/**
+!src/main/
+!src/main/java/
+!src/main/java/verigate/
+!src/main/java/verigate/*.java
+!src/test/
+!src/test/java/
+!src/test/java/verigate/
+!src/test/java/verigate/*.java
 !live/
 !live/fixture.mjs
 !live/template/

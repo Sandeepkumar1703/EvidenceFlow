@@ -73,6 +73,15 @@ try{
   const report=JSON.parse(readFileSync(await (await download).path()))
   assert.equal(report.gate,'BLOCK')
   assert.equal(report.verdict,'CONSISTENT')
+  assert.deepEqual(report.observed, payload.required)
+  assert.deepEqual(report.required, payload.required)
+  for(const label of ['Required test identities','Observed test identities']){
+    const group=page.locator('details').filter({hasText:label})
+    await group.locator('summary').click()
+    assert.equal(await group.locator('li').innerText(),'OrderTest#total')
+  }
+  await page.click('a.brand')
+  assert.equal(await page.locator('#reviews button').count(),1)
   assert.deepEqual(report.summary,{
     required:1,
     observed:1,

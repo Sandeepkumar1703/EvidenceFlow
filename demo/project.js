@@ -337,6 +337,22 @@ function display(report) {
         renderSummary(report.summary)
     )
 
+    for (const [label, ids] of [
+        ['Required test identities', report.required],
+        ['Observed test identities', report.observed]
+    ]) {
+        const details = element('details', undefined, 'finding-group')
+        details.append(element('summary', label + (ids ? ' (' + ids.length + ')' : ' · unavailable')))
+        if (ids?.length) {
+            const list = element('ul')
+            for (const id of ids) list.append(element('li', id))
+            details.append(list)
+        } else {
+            details.append(element('p', ids ? 'No tests observed.' : 'Reports could not be evaluated.'))
+        }
+        result.append(details)
+    }
+
     const findings = element(
         'section',
         undefined,
@@ -754,6 +770,12 @@ form.onsubmit = async event => {
             new Set(report.required).size !== required.length ||
             !required.every(id => report.required.includes(id)) ||
             !validSummary(report.summary, required.length) ||
+            (report.summary.observed === null
+                ? report.observed !== null
+                : !Array.isArray(report.observed) ||
+                  report.observed.length !== report.summary.observed ||
+                  new Set(report.observed).size !== report.observed.length ||
+                  !report.observed.every(id => typeof id === 'string' && identityPattern.test(id))) ||
             !report.findings ||
             typeof report.findings !== 'object' ||
             Array.isArray(report.findings) ||

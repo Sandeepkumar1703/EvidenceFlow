@@ -1,3 +1,10 @@
+// Old project bookmarks used the site root in both environments.
+function routeProjectBookmark(){
+  if(['#projects','#reports','#review','#project','#dashboard'].includes(location.hash))
+    location.replace('/project'+location.hash)
+}
+routeProjectBookmark()
+window.addEventListener('hashchange',routeProjectBookmark)
 const el=id=>document.getElementById(id)
 const descriptions={
  pass:'The parcel fee rule charges 500 at exactly 1,000 grams. Four test identities are required.',

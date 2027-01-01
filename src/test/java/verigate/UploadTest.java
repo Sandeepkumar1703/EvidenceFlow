@@ -163,6 +163,8 @@ class UploadTest {
         var result = check(XML, REPO, SHA, XML);
 
         assertBlocked(result, "CONSISTENT");
+        assertEquals(List.of("Test#works"), result.observed());
+        assertNull(check(XML, REPO, "2".repeat(40), XML).observed());
 
         assertEquals(
                 "STALE",
