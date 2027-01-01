@@ -162,6 +162,17 @@ export function createDemo({
     routes.map(([uri, path]) => {
       let content = readFileSync(path)
 
+      // Set demo project tab title
+      if (!isProduction && path === 'demo/project.html') {
+        content = Buffer.from(
+          content.toString('utf8').replace(
+            '<title>VeriGate</title>',
+            '<title>VeriGate-Demo</title>'
+          ),
+          'utf8'
+        )
+      }
+
       // Remove demo navigation from production pages
       if (isProduction && path === 'demo/project.html') {
         content = Buffer.from(
