@@ -9,3 +9,6 @@ services:
     dockerContext: .
     healthCheckPath: /ready
     autoDeployTrigger: "off"
+    envVars:
+      - key: APP_ENV
+        value: demo
