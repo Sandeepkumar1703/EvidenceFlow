@@ -11,6 +11,13 @@ Read the [Plan index](docs/02-plan/README.md) and [decision table](docs/02-plan/
 - Never infer a test pass from a prior revision, an agent response, an exit code alone or an imported report with unknown origin. Preserve historical results separately from current eligibility. Distinguish proposed targets, executed checks and unavailable facts.
 - No employer material, credentials or personal data in shared artifacts. No public branding, publishing, external uploads or paid services without owner approval. Preserve user edits. Use project-relative paths in public summaries.
 
+Competition demonstration publication is permitted only after owner
+authorization and the applicable MVP policy is recorded. N4, N6/T19 and N7
+remain unresolved internal production qualifications. A public demo may
+show test-gate evidence only and must state that it is not production
+certification. Public publication, push, deployment and competition
+submission still require separate owner authorization.
+
 ## Every Codex session
 
 1. Check workspace state, stage authorization and [evidence instructions](codex-evidence/README.md). Locate only the active session by ID and workspace. Reconcile pending end-of-turn fields from this project's previous record when available.

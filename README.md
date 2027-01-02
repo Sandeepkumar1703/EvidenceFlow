@@ -30,6 +30,18 @@ For prerequisites, test commands, environment differences, promotion and rollbac
 
 ## Historical evidence
 
+## Competition demonstration policy
+
+VeriGate may be presented as a competition demonstration under the
+[competition MVP policy](docs/07-ship/competition-mvp-policy.md). This
+demonstrates test-evidence verification and application behavior only.
+It is not a production certification.
+
+N4, N6/T19 and N7 remain unresolved or deferred. The public demo is
+synthetic; its PASS/ALLOW state does not constitute human release approval.
+The public project evidence remains unauthenticated and the production
+service is separate.
+
 Earlier names, release procedures and measurements below describe their stated revisions. They do not qualify the current build. N6/T19 and N7 remain unresolved.
 
 ## Local qualification at 524acb9
