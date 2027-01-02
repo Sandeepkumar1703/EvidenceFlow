@@ -58,4 +58,82 @@ class RecordJsonTest {
             assertEquals(IO.Mapper.JSON.writeValueAsString(engine.output), engine.render(true));
         }
     }
+
+    @Test void quarantineClaimAgreesWithMapper() throws Exception {
+
+        var claim = new Imports.Claim(
+                UUID.randomUUID(),
+                "a".repeat(40),
+                1,
+                "2027-01-01T00:00:00Z",
+                "b".repeat(64),
+                List.of(UUID.randomUUID())
+        );
+
+        for (String json : List.of(
+                IO.Mapper.JSON.writeValueAsString(claim),
+                IO.Mapper.JSON.writerWithDefaultPrettyPrinter()
+                        .writeValueAsString(claim))) {
+
+            byte[] bytes = json.getBytes(UTF_8);
+
+            assertEquals(
+                    claim,
+                    RecordJson.ordered(
+                            bytes, Imports.Claim.class
+                    ).orElseThrow()
+            );
+
+            assertEquals(
+                    IO.mapped(bytes, Imports.Claim.class),
+                    IO.decode(bytes, Imports.Claim.class)
+            );
+        }
+    }
+
+    @Test void malformedQuarantineClaimsAreRejected() throws Exception {
+
+        var claim = new Imports.Claim(
+                UUID.randomUUID(),
+                "a".repeat(40),
+                1,
+                "2027-01-01T00:00:00Z",
+                "b".repeat(64),
+                List.of()
+        );
+
+        String json = RecordJson.render(claim);
+
+        for (String invalid : List.of(
+                json + "{}",
+                json.replace("\"sequence\":1",
+                        "\"sequence\":null"),
+                json.replace("\"sequence\":1",
+                        "\"sequence\":\"1\""),
+                json.replace("\"sequence\":1",
+                        "\"sequence\":1.5"),
+                json.replace("\"sequence\":1",
+                        "\"sequence\":1,\"sequence\":2"),
+                json.replace("\"conflicts\":[]",
+                        "\"conflicts\":null"))) {
+
+            byte[] bytes = invalid.getBytes(UTF_8);
+
+            assertTrue(
+                    RecordJson.ordered(
+                            bytes, Imports.Claim.class
+                    ).isEmpty()
+            );
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> IO.decode(bytes, Imports.Claim.class)
+            );
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> IO.mapped(bytes, Imports.Claim.class)
+            );
+        }
+    }
 }

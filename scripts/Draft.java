@@ -172,11 +172,11 @@ class Draft {
         String digest=sha(bytes);
         require(head.equals(text(git("rev-parse","HEAD")).strip()));
         Files.createDirectory(dir);
-        Path tmp=dir.resolve("pending.tmp"), dest=dir.resolve("EvidenceFlow-DRAFT.zip");
+        Path tmp=dir.resolve("pending.tmp"), dest=dir.resolve("VeriGate-DRAFT.zip");
         Files.write(tmp,bytes,StandardOpenOption.CREATE_NEW);
         validate(tmp,entries,digest);
         Files.move(tmp,dest,StandardCopyOption.ATOMIC_MOVE);
-        Path side=dir.resolve("EvidenceFlow-DRAFT.zip.sha256");
+        Path side=dir.resolve("VeriGate-DRAFT.zip.sha256");
         String sum=digest+"  "+dest.getFileName()+"\n";
         Files.writeString(side,sum,StandardOpenOption.CREATE_NEW);
         require(Files.readString(side).equals(sum));

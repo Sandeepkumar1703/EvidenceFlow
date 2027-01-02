@@ -1,8 +1,7 @@
-name: EvidenceFlow CI
+name: VeriGate CI
 
 on:
-  push:
-  pull_request:
+  # Manual only until the repository privacy review is complete.
   workflow_dispatch:
 
 permissions:
@@ -11,6 +10,7 @@ permissions:
 jobs:
   backend:
     name: Java backend verification
+    if: github.ref == 'refs/heads/develop'
     runs-on: windows-latest
     timeout-minutes: 20
 
@@ -90,6 +90,7 @@ jobs:
 
   frontend:
     name: TypeScript frontend verification
+    if: github.ref == 'refs/heads/develop'
     runs-on: windows-latest
     timeout-minutes: 10
 
@@ -143,6 +144,7 @@ jobs:
 
   public-demo:
     name: Public demo and security
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -157,6 +159,7 @@ jobs:
         run: |
           set -euo pipefail
           npm ci --ignore-scripts --no-audit --no-fund
+          for file in demo/*.js demo/*.mjs scripts/*.mjs; do node --check "$file"; done
           docker build -t verigate-ci .
           docker run --detach --name ef-check --memory=512000000 --memory-swap=512000000 --cpus=.1 --pids-limit=96 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=12m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 verigate-ci
           cleanup() {
@@ -197,6 +200,7 @@ jobs:
             echo "VeriGate readiness check failed."
             exit 1
           fi
+          node scripts/verify-service.mjs demo http://127.0.0.1:10000
           node demo/check.mjs
           node demo/browser-test.mjs
           node demo/project-test.mjs
@@ -234,6 +238,7 @@ jobs:
             exit 1
           fi
 
+          node scripts/verify-service.mjs production http://127.0.0.1:10001
           node demo/project-test.mjs 10001
 
           for route in /app.js /demo.css /.git/config /verigate.jar /.env; do
@@ -251,7 +256,9 @@ jobs:
           set -euo pipefail
           scan=aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
           docker run --rm -v "$RUNNER_TEMP/image.tar:/image.tar:ro" "$scan" image --timeout 15m --input /image.tar --exit-code 1 --severity HIGH,CRITICAL --scanners vuln,secret
-          docker run --rm -v "$PWD:/src:ro" "$scan" fs --exit-code 1 --severity HIGH,CRITICAL --scanners vuln,secret --skip-dirs node_modules /src
+          # Never hand the scanner Git history or private assessment documents.
+          git archive -o "$RUNNER_TEMP/sources.tar" HEAD -- src demo frontend live pom.xml package.json package-lock.json Dockerfile .dockerignore .github scripts
+          docker run --rm -v "$RUNNER_TEMP/sources.tar:/source.tar:ro" --entrypoint sh "$scan" -ec 'mkdir /src && tar xf /source.tar -C /src && trivy fs --exit-code 1 --severity HIGH,CRITICAL --include-dev-deps --scanners vuln,secret /src'
 
   release-check:
     name: Required release checks

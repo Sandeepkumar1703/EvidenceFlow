@@ -172,6 +172,95 @@ class ImportsTest {
         }
     }
 
+    @Test void canonicalImportedManifestPreservesValidation()
+                throws Exception {
+
+            String commit = "a".repeat(40);
+
+            var policy = new Policy(
+                    "REQ-1",
+                    "1",
+                    "suite",
+                    List.of("Fee#threshold"),
+                    List.of(),
+                    "none"
+            );
+
+            var inputs = new Policy.Inputs(
+                    policy,
+                    "1".repeat(64),
+                    "2".repeat(64)
+            );
+
+            Path source = incoming(
+                    "external",
+                    UUID.randomUUID(),
+                    UUID.randomUUID(),
+                    1,
+                    commit,
+                    policy,
+                    inputs
+            );
+
+            byte[] bytes = Files.readAllBytes(
+                    source.resolve("manifest.json")
+            );
+
+            var expected = IO.mapped(bytes, Manifest.class);
+
+            assertEquals(
+                    expected,
+                    RecordJson.ordered(
+                            bytes, Manifest.class
+                    ).orElseThrow()
+            );
+
+            assertEquals(expected, Manifest.imported(bytes));
+
+            var tree = (com.fasterxml.jackson.databind.node.ObjectNode)
+                    IO.Mapper.JSON.readTree(bytes);
+
+            var provenance =
+                    (com.fasterxml.jackson.databind.node.ObjectNode)
+                            tree.get("provenance");
+
+            provenance.put("sessionAlias", "valid-session");
+
+            assertEquals(
+                    expected,
+                    Manifest.imported(encode(tree))
+            );
+
+            provenance.put("sessionAlias", "invalid/session");
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> Manifest.imported(encode(tree))
+            );
+
+            provenance.remove("sessionAlias");
+
+            tree.put("sequence", 0);
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> Manifest.imported(encode(tree))
+            );
+
+            tree.put("sequence", 1);
+
+            tree.put(
+                    "evidenceId",
+                    expected.evidenceId().toString()
+                            .toUpperCase(Locale.ROOT)
+            );
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> Manifest.imported(encode(tree))
+            );
+        }
+
     private Git committedRepository() throws Exception {
         Path repo = root.resolve("repo-" + UUID.randomUUID());
         Files.createDirectory(repo);

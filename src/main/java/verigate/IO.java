@@ -37,11 +37,20 @@ final class IO {
     }
 
     static <T> T decode(byte[] bytes, Class<T> type) {
-        if (type == Policy.Declaration.class || type == Store.Registration.class
-                || type == Store.Start.class || type == Store.End.class || type == Manifest.Execution.class) {
+        if (type == Policy.Declaration.class
+                || type == Store.Registration.class
+                || type == Store.Start.class
+                || type == Store.End.class
+                || type == Manifest.Execution.class
+                || type == Imports.Claim.class) {
+
             var ordered = RecordJson.ordered(bytes, type);
-            if (ordered.isPresent()) return ordered.get();
+
+            if (ordered.isPresent()) {
+                return ordered.get();
+            }
         }
+
         return mapped(bytes, type);
     }
 

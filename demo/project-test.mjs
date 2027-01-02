@@ -76,7 +76,8 @@ try{
   assert.deepEqual(report.observed, payload.required)
   assert.deepEqual(report.required, payload.required)
   for(const label of ['Required test identities','Observed test identities']){
-    const group=page.locator('details').filter({hasText:label})
+    const group=page.locator('#result details').filter({hasText:label})
+    assert.equal(await group.count(),1)
     await group.locator('summary').click()
     assert.equal(await group.locator('li').innerText(),'OrderTest#total')
   }

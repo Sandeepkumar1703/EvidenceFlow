@@ -106,6 +106,37 @@ See the [Stage 08 session record](../../codex-evidence/08-automate/2026-12-27-01
 
 Lifecycle completion does not mean all acceptance criteria passed. N4 is 7/10 for the latest batch; N6/T19 failed; N7 pending; licensing and race/resource limitations remain. The automation checks disclosure and integrity steps but never returns a release approval.
 
+## GitHub Copilot continuation · 2027-01-02
+
+GitHub Copilot completed a fresh local takeover pass and kept the existing
+Codex evidence separate. Fresh work corrected the 89-to-92 suite identity
+declaration and separated Docker image IDs from registry manifest digests in
+the release script.
+
+The corrected `verigate:copilot-20270102-fixed` Docker candidate passed
+the nine-scenario seed, demo and production HTTP/browser checks, accessibility
+and reflow probes, upload/origin controls and timeout/rate-limit recovery
+under the existing resource limits.
+
+A fresh 100-case synthetic N4 batch produced 0/10 within the 2-second ceiling
+(2.84945-second minimum, 3.57556-second maximum, 3.23013-second mean). N4
+therefore remains unresolved and release-blocking. The pinned Trivy database
+download did not complete within the bounded wait, so vulnerability scan status
+is unavailable. N6/T19 and N7 remain human-gated. No hosted CI, publication,
+deployment or submission action was performed.
+
+### Fresh 2027-01-02 N4 and scan outcome
+
+A corrected 100-case synthetic fixture used the unchanged 2,000 ms ceiling.
+The isolated batch after stopping the two named local VeriGate containers
+measured 6/10 within the ceiling, mean 1.93635 seconds, range
+1.67876–2.16165 seconds. Other fresh batches measured 7/10 and 4/10. No
+fresh 10/10 batch was obtained, so N4 remains unresolved.
+
+The source Trivy archive scan passed exit 0. The Docker image archive scan
+could not complete because the Java database download remained unavailable
+within the bounded 25-minute attempt; it is not claimed as a pass.
+
 ## Unresolved acceptance and limitations
 
 - N4 is unresolved (7/10 under the 2,000 ms limit); no new benchmark batch was run.

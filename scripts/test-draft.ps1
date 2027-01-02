@@ -39,11 +39,11 @@ function Confirm-Draft([string]$name,[string[]]$list,[int]$expected){
  $ErrorActionPreference="Stop"
  "$name=$code"
  if($expected -eq 1 -and !(Select-String -Path "$name.err" -SimpleMatch "java.io.IOException" -Quiet)){throw "Unexpected failure $name"}
- if($code -ne $expected -or ($expected -ne 0 -and (Test-Path "target/$name/EvidenceFlow-DRAFT.zip"))){throw $name}
+ if($code -ne $expected -or ($expected -ne 0 -and (Test-Path "target/$name/VeriGate-DRAFT.zip"))){throw $name}
 }
 Confirm-Draft good $allowed 0
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zip=[IO.Compression.ZipFile]::OpenRead("$test/target/good/EvidenceFlow-DRAFT.zip")
+$zip=[IO.Compression.ZipFile]::OpenRead("$test/target/good/VeriGate-DRAFT.zip")
 if($zip.Entries.Count -ne 10 -or ($zip.Entries.FullName -match 'key|private')){throw 'private'}
 $zip.Dispose()
 Confirm-Draft existing $allowed 1

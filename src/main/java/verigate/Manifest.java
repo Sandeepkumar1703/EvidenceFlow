@@ -48,13 +48,38 @@ record Manifest(int schemaVersion, UUID evidenceId, UUID repositoryId, int seque
     }
 
     static Manifest imported(byte[] bytes) throws IOException {
-        var tree = decode(bytes, com.fasterxml.jackson.databind.JsonNode.class);
-        require(tree.isObject() && tree.path("provenance").isObject());
-        require(uuidText(tree.get("evidenceId")) && uuidText(tree.get("repositoryId")));
-        // Validate the optional alias, then discard it at the trust boundary.
+
+        // Fast path for canonical manifests without optional aliases.
+        var ordered = RecordJson.ordered(bytes, Manifest.class);
+
+        if (ordered.isPresent()) {
+            return validated(ordered.get());
+        }
+
+        // Preserve compatibility with reordered fields and optional aliases.
+        var tree = decode(
+                bytes,
+                com.fasterxml.jackson.databind.JsonNode.class
+        );
+
+        require(tree.isObject()
+                && tree.path("provenance").isObject());
+
+        require(uuidText(tree.get("evidenceId"))
+                && uuidText(tree.get("repositoryId")));
+
         var alias = tree.path("provenance").get("sessionAlias");
-        if (alias != null) require(alias.isTextual() && alias.textValue().matches("[A-Za-z0-9][A-Za-z0-9_.-]{0,79}"));
-        ((com.fasterxml.jackson.databind.node.ObjectNode) tree.get("provenance")).remove("sessionAlias");
+
+        if (alias != null) {
+            require(alias.isTextual()
+                    && alias.textValue().matches(
+                            "[A-Za-z0-9][A-Za-z0-9_.-]{0,79}"
+                    ));
+        }
+
+        ((com.fasterxml.jackson.databind.node.ObjectNode)
+                tree.get("provenance")).remove("sessionAlias");
+
         return validated(decode(encode(tree), Manifest.class));
     }
 

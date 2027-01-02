@@ -2,34 +2,39 @@
 
 **Software Release Assurance Platform**
 
-## Verify My Project
+[Review a Java project](https://verigate-production.onrender.com/) · [Try the nine scenarios](https://evidenceflow-9onp.onrender.com/) · [Generate evidence](docs/08-automate/project-review.md) · [Release runbook](docs/08-automate/verigate-release.md)
 
-Open **Verify My Project** from the Docker homepage to review a Java project's own Surefire XML and revision manifest. Read the [upload guide and Actions example](docs/08-automate/project-review.md) before sharing any data. The server runs the Java evidence checks in memory. Even a consistent upload stays blocked for release because the caller controls the evidence. The nine synthetic scenarios remain available under **Try Demo**.
+VeriGate compares Maven Surefire evidence with a requested Git revision and an explicit list of required tests. Its Java 21 engine checks report names, byte counts, SHA-256 digests, test identities and outcomes. The hosted Node.js adapter accepts bounded JSON through a same-origin form. It never checks out or runs visitor code. Uploaded evidence is unauthenticated. Even **CONSISTENT** leaves the release gate **BLOCK**.
 
-## Public demo candidate
+## Choose a workspace
 
-**Project uploads are under local validation. No release approval.** [Release tracker](docs/08-automate/public-demo.md) · [Reviewer procedure](docs/07-ship/human-review.md) · [Publication boundary](docs/07-ship/publication-method.md)
+| Environment | Root | Other routes |
+| --- | --- | --- |
+| Production | Verify My Project | /project also works. Demo-only assets and verification endpoints are unavailable. |
+| Demo | Nine synthetic cases with captured evidence | /project opens the same upload workflow. Only a fixture gate may show ALLOW. |
 
-The Docker demo lets a reviewer select a fixed parcel-fee scenario and press **Verify revision**. It launches the real Java verifier against saved test evidence. JUnit runs when the image is built. Each click rechecks Git, policy, report integrity and outcomes. A clean PASS permits this test gate only. A BLOCK explains why the evidence cannot establish a pass. History lives in the open tab and clears on reset or reload.
+No account, pairing code or VeriGate installation is required for hosted review. Use a clean checkout, Java, Maven, Git and Node.js to collect evidence if you do not already have a bundle. Review the files privately before sending them. Enter the repository, branch, full SHA and an independently maintained list of required tests. Select evidence.json and the corresponding XML, verify, then download the report. Keep private data local. An optional public GitHub branch comparison cannot prove execution.
 
-For a local test with Docker running, use the following commands from the project root. The published port is restricted to loopback. Open http://127.0.0.1:10000 in the browser, then stop the foreground process with Ctrl+C.
+The report distinguishes observed, skipped, missing and undeclared cases. Required execution coverage counts required tests that ran, including failures. Missing integrity or revision evidence can make metrics unavailable. The local 0.1.2 candidate adds expandable lists of required and observed identities. The deployed baseline returns counts and required identities. The latest ten reports stay in tab memory until cleared or reloaded.
+
+## Local Docker check
+
+Run one mode at a time. Open http://127.0.0.1:10000 and stop with Ctrl+C. To run production, change APP_ENV to production.
 
 ~~~sh
-docker build -t verigate:local .
-docker run --rm --cpus=0.1 --memory=512000000 --memory-swap=512000000 --pids-limit=96 --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 verigate:local
+docker buildx build --platform linux/amd64 --load -t verigate:local .
+docker run --rm --cpus=.1 --memory=512000000 --memory-swap=512000000 --pids-limit=96 --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:10000:10000 -e APP_ENV=demo verigate:local
 ~~~
 
-The [Windows worker](live/README.md) is a separate, locally paired application for fresh Maven runs. The static frontend is historical replay and simulation. Neither is exposed through the Docker demo. Earlier qualification below refers only to the cited commits.
+For prerequisites, test commands, environment differences, promotion and rollback, see the [operator guide](docs/08-automate/verigate-release.md). The [paired Windows worker](live/README.md) is a separate application. The TypeScript static preview uses historical replay and simulation. Neither is the public reviewer.
 
-### Test and operate the demo
+## Historical evidence
 
-With the container running, install the locked test dependencies using `npm ci --ignore-scripts --no-audit --no-fund`. From another terminal run `node demo/check.mjs` and then `node demo/browser-test.mjs`. The browser check expects Edge on Windows or Chrome on Linux. Use the exact loopback address above. The service rejects other origins. If a second request is busy, wait until the first check finishes. A timeout grants no decision.
-
-The [release tracker and operator guide](docs/08-automate/public-demo.md) covers the source layout, security checks, local results, Render Free limits, environment, CI requirements, troubleshooting, updates and rollback. The proposed Docker web service uses Singapore, the platform port and the issued HTTPS hostname. No secrets or persistent disk are needed. Publish only the reviewed sanitized history after the documented gates and approvals. A verified URL is still pending.
+Earlier names, release procedures and measurements below describe their stated revisions. They do not qualify the current build. N6/T19 and N7 remain unresolved.
 
 ## Local qualification at 524acb9
 
-[Current results and submission worksheet](docs/07-ship/qualification.md). All 62 required tests and ten N4 measurements passed. N6/T19 remains unresolved at 11/12. N7 and manual accessibility are pending. Release approval NOT_GRANTED. Earlier results below are historical.
+[Historical results and submission worksheet](docs/07-ship/qualification.md). All 62 required tests and ten N4 measurements passed. N6/T19 remains unresolved at 11/12. N7 and manual accessibility are pending. Release approval NOT_GRANTED. Earlier results below are historical.
 
 
 **Revision-bound test evidence. Verifiable release decisions.**

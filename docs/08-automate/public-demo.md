@@ -1,4 +1,6 @@
-# Public demonstration release tracker
+# Historical EvidenceFlow demo tracker
+
+For current VeriGate operations use the [release runbook](verigate-release.md). The following record describes the original local checkpoint.
 
 Local work only. No public release or submission. Canonical branch release/competition-integration started at 5b17947. The qualified CLI and the sanitized predecessor 2db47a0 remain historical after any edit.
 
